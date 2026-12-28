@@ -3,7 +3,8 @@
 상대(교수님·팀장님·집주인·친구…)와 **예의 정도(1~5)** 를 정하고 하고 싶은 말을 적으면, 상대에 맞는 자연스러운 한국어 문장으로 바꿔 주는 웹 앱입니다.
 외부 AI 키가 없어도 **브라우저 내장 한국어 변환 엔진**이 0.1초 만에 변환하고, Vercel에 무료 AI 키 하나를 넣으면 `/api/convert` 가 LLM 변환으로 업그레이드됩니다.
 
-- **라이브(목표 도메인)**: https://persona.choiyongho.kr — 가비아 DNS는 용호님 확인 후 연결 (2026-12-28 기준 미추가)
+- **라이브**: https://persona-blond-eta.vercel.app (Vercel 프로젝트 `persona` · `main` push 시 자동 배포)
+- **목표 도메인**: https://persona.choiyongho.kr — Vercel 프로젝트에 도메인만 추가해 둔 상태(`Invalid Configuration`). 가비아 DNS `CNAME persona → 85dbf5a0a6aa3f61.vercel-dns-017.com.` (TTL 600) 는 용호님 확인 후 추가
 - **저장소**: https://github.com/choiyongho-git/persona (공개)
 - **디자인**: 순수 검·흰 모노크롬 (라이트 `#F7F7F7` / `#FFFFFF` / `#000000`, 다크 `#000000` / `#111111` / `#FFFFFF`), 우측 상단 다크/라이트 토글, 빌드 없음, 외부 폰트·CDN 0
 
@@ -81,6 +82,6 @@ POST /api/convert
 
 ## 배포 메모
 
-- Vercel: 저장소 `choiyongho-git/persona` 를 import 하면 `vercel.json` 설정대로 `api/convert.js`(maxDuration 10s)와 정적 파일이 함께 배포됩니다.
-- **가비아 DNS `persona.choiyongho.kr` 레코드는 용호님 확인 전까지 추가하지 않습니다.**
+- Vercel 프로젝트 `persona` 가 저장소 `choiyongho-git/persona` 의 `main` 에 연결되어 있어 push 시 자동 배포됩니다(`vercel.json` 설정대로 `api/convert.js` maxDuration 10s + 정적 파일).
+- **가비아 DNS `persona.choiyongho.kr` 레코드(`CNAME persona → 85dbf5a0a6aa3f61.vercel-dns-017.com.`, TTL 600)는 아직 추가하지 않았습니다 — 용호님 확인 후 추가.**
 - 인수인계 상세는 `AGENTS.md`, 짧은 규칙은 `CLAUDE.md` 를 참고하세요.

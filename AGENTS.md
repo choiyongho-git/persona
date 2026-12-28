@@ -93,8 +93,11 @@
 - 로컬 미리보기: `python3 -m http.server` 등으로 루트를 열면 `/` 와 `/src/converter.js` 로 동작(`/api/convert` 는 404 → 자동으로 내장 엔진).
 - Playwright 검증 스크립트: `tests/verify.py` (390×844 라이트/다크, 콘솔 에러 0, 가로 넘침 0, 입력칸 16px, 예의 슬라이더, 예시 3개 전환·복사·톤 변경·재변환, 관리자 문의). 스크린샷은 `/workspace/screenshots/persona/home-390-light.png`, `result-390-light.png`.
 
-## 남은 연결 (2026-12-28 기준)
+## 배포 상태 · 남은 연결 (2026-12-28 기준)
 
-1. Vercel 프로젝트 `persona` 생성(GitHub `choiyongho-git/persona` import) → 배포 URL 확보. (로그인이 필요하면 용호님께 요청)
-2. 가비아 DNS `CNAME persona → …` 추가는 **용호님 확인 후**. Vercel 도메인 연결 화면에 표시되는 값을 그대로 넣는다.
-3. (선택) Vercel 환경변수에 무료 `GEMINI_API_KEY` 하나를 넣으면 `/api/convert` 가 LLM 변환으로 업그레이드된다(없어도 내장 엔진으로 100% 동작).
+- **Vercel 프로젝트 `persona` 생성 완료** (GitHub `choiyongho-git/persona` `main` 연결 → push 시 자동 배포). Hobby 플랜, 환경변수 없음.
+- **실제 라이브 URL**: https://persona-blond-eta.vercel.app (Production, HTTP 200, `/api/convert` GET/POST 동작).
+- Vercel Domains에 `persona.choiyongho.kr` 를 **추가만 해 둔 상태** (`Invalid Configuration` · DNS 미설정).
+- **가비아 DNS 레코드는 용호님 확인 전까지 추가하지 않는다.** 확인되면 아래 1줄을 추가하고 Vercel Domains에서 `Refresh status`:
+  - `CNAME` · 호스트 `persona` · 값 `85dbf5a0a6aa3f61.vercel-dns-017.com.` · TTL `600` (기존 `place`/`cau`/`www`/`rjfm3` 와 같은 방식)
+- (선택) Vercel 환경변수에 무료 `GEMINI_API_KEY` 하나를 넣으면 `/api/convert` 가 LLM 변환으로 업그레이드된다(없어도 내장 엔진으로 100% 동작).
