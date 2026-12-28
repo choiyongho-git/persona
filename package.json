@@ -1,0 +1,12 @@
+{
+  "name": "persona",
+  "version": "1.0.0",
+  "private": true,
+  "description": "페르소나 — 상대에 맞게, 말투 전환 (한국어 말투 변환기)",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

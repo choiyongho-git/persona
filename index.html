@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>페르소나 — 상대에 맞게, 말투 전환</title>
+  <meta name="description" content="상대에게 맞게 말투를 바꿔 주는 한국어 문장 변환기. 교수님, 팀장님, 집주인, 친구… 상대와 예의 정도를 정하고 하고 싶은 말을 적으면 자연스러운 문장으로 바뀝니다." />
+  <meta name="author" content="최용호" />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
+  <meta name="theme-color" id="themeColor" content="#F7F7F7" />
+  <link rel="canonical" href="https://persona.choiyongho.kr/" />
+
+  <!-- Open Graph / Twitter -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="페르소나" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:title" content="페르소나 — 상대에 맞게, 말투 전환" />
+  <meta property="og:description" content="상대와 예의 정도를 정하고, 하고 싶은 말을 적으면 자연스러운 문장으로 바뀝니다." />
+  <meta property="og:url" content="https://persona.choiyongho.kr/" />
+  <meta property="og:image" content="https://persona.choiyongho.kr/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="페르소나 — 상대에 맞게, 말투 전환" />
+  <meta name="twitter:description" content="상대와 예의 정도를 정하고, 하고 싶은 말을 적으면 자연스러운 문장으로 바뀝니다." />
+  <meta name="twitter:image" content="https://persona.choiyongho.kr/og.png" />
+
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" sizes="any" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+  <!-- 저장된 테마를 첫 페인트 전에 적용 (깜빡임 방지) -->
+  <script>
+    try {
+      if (localStorage.getItem('persona-theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  </script>
+
+  <style>
+    /* ── 순수 검·흰 모노크롬 디자인 토큰 (choiyongho.kr 허브와 통일) ── */
+    :root {
+      --bg: #F7F7F7;
+      --card: #FFFFFF;
+      --surface: #F0F0F0;
+      --border: #E2E2E2;
+      --border-strong: #C8C8C8;
+      --text: #000000;
+      --text-sub: #555555;
+      --text-tertiary: #6B6B6B;
+      --muted: #8A8A8A;
+      --accent: #000000;        /* 버튼 배경 */
+      --accent-fg: #FFFFFF;     /* 버튼 글자 */
+      --track: #D9D9D9;
+      --thumb-bg: #000000;
+      --thumb-border: #000000;
+      --chip-bg: #FFFFFF;
+      --chip-active-bg: #000000;
+      --chip-active-fg: #FFFFFF;
+      --focus: #000000;
+      --toast-bg: #000000;
+      --toast-fg: #FFFFFF;
+      --shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.05);
+
+      --r-lg: 20px;
+      --r-md: 14px;
+      --r-pill: 999px;
+      --tap: 44px;
+      color-scheme: light;
+    }
+    html[data-theme="dark"] {
+      --bg: #000000;
+      --card: #111111;
+      --surface: #1A1A1A;
+      --border: #262626;
+      --border-strong: #3D3D3D;
+      --text: #FFFFFF;
+      --text-sub: #B5B5B5;
+      --text-tertiary: #9A9A9A;
+      --muted: #7A7A7A;
+      --accent: #FFFFFF;
+      --accent-fg: #000000;
+      --track: #2E2E2E;
+      --thumb-bg: #FFFFFF;
+      --thumb-border: #FFFFFF;
+      --chip-bg: #111111;
+      --chip-active-bg: #FFFFFF;
+      --chip-active-fg: #000000;
+      --focus: #FFFFFF;
+      --toast-bg: #FFFFFF;
+      --toast-fg: #000000;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.5);
+      color-scheme: dark;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      overflow-x: clip;
+      overscroll-behavior-x: none;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      overflow-x: clip;
+      overscroll-behavior-x: none;
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      transition: background-color .2s ease, color .2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, input, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; }
+
+    .wrap {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px 20px calc(32px + env(safe-area-inset-bottom));
+      padding-left: max(20px, env(safe-area-inset-left));
+      padding-right: max(20px, env(safe-area-inset-right));
+    }
+
+    /* ── 상단 바 ── */
+    .topbar { display: flex; align-items: center; justify-content: space-between; height: 48px; }
+    .brand {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 15px; font-weight: 800; letter-spacing: -0.01em;
+    }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text); display: inline-block; }
+    .theme-toggle {
+      width: var(--tap); height: var(--tap);
+      display: grid; place-items: center;
+      background: transparent; border: 1px solid var(--border);
+      border-radius: 50%; color: var(--text);
+      transition: border-color .15s ease, transform .1s ease, background-color .15s ease;
+    }
+    .theme-toggle:hover { border-color: var(--text); }
+    .theme-toggle:active { transform: scale(0.94); }
+    .theme-toggle svg { width: 18px; height: 18px; display: block; }
+    .theme-toggle .icon-sun { display: none; }
+    html[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+    html[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+
+    /* ── 히어로 ── */
+    .hero { padding: 28px 0 20px; }
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(30px, 8vw, 38px);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.15;
+    }
+    .hero .sub {
+      margin: 8px 0 0;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-sub);
+      letter-spacing: -0.01em;
+    }
+
+    /* ── 입력 폼 카드 ── */
+    .form-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 18px 16px 16px;
+      box-shadow: var(--shadow);
+    }
+    .field { margin-bottom: 16px; }
+    .field-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+      margin-bottom: 6px;
+    }
+    .field label {
+      display: block;
+      font-size: 13px; font-weight: 800; letter-spacing: 0.01em;
+      color: var(--text);
+    }
+    .pol-value {
+      font-size: 12px; font-weight: 700; color: var(--text-sub);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .text-input, .text-area {
+      width: 100%;
+      display: block;
+      background: var(--surface);
+      border: 1.5px solid transparent;
+      border-radius: var(--r-md);
+      padding: 13px 14px;
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.5;
+      color: var(--text);
+      outline: none;
+      transition: border-color .15s ease, background-color .15s ease;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .text-input::placeholder, .text-area::placeholder { color: var(--muted); font-weight: 500; }
+    .text-input:focus, .text-area:focus { border-color: var(--focus); background: var(--card); }
+    .text-area { min-height: 96px; resize: vertical; }
+    .text-input { min-height: var(--tap); }
+
+    /* ── 예의 슬라이더 ── */
+    .range {
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+      width: 100%;
+      height: var(--tap);
+      margin: 0;
+      background: transparent;
+      cursor: pointer;
+      touch-action: pan-y;
+    }
+    .range:focus { outline: none; }
+    .range::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: var(--r-pill);
+      background: linear-gradient(to right, var(--text) 0 var(--pct, 50%), var(--track) var(--pct, 50%) 100%);
+    }
+    .range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px; height: 24px;
+      margin-top: -10px;
+      border-radius: 50%;
+      background: var(--thumb-bg);
+      border: 3px solid var(--card);
+      box-shadow: 0 0 0 1.5px var(--thumb-border), 0 1px 4px rgba(0,0,0,.25);
+      transition: transform .1s ease;
+    }
+    .range:active::-webkit-slider-thumb { transform: scale(1.12); }
+    .range::-moz-range-track {
+      height: 4px;
+      border-radius: var(--r-pill);
+      background: var(--track);
+    }
+    .range::-moz-range-progress {
+      height: 4px;
+      border-radius: var(--r-pill);
+      background: var(--text);
+    }
+    .range::-moz-range-thumb {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: var(--thumb-bg);
+      border: 3px solid var(--card);
+      box-shadow: 0 0 0 1.5px var(--thumb-border), 0 1px 4px rgba(0,0,0,.25);
+    }
+    .range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--focus); }
+    .range-ends {
+      display: flex; justify-content: space-between;
+      margin-top: -6px;
+      font-size: 11px; font-weight: 600; color: var(--text-tertiary);
+      letter-spacing: 0.01em;
+    }
+
+    /* ── 전환 버튼 ── */
+    .submit-btn {
+      width: 100%;
+      min-height: 52px;
+      margin-top: 2px;
+      background: var(--accent);
+      color: var(--accent-fg);
+      border: none;
+      border-radius: var(--r-md);
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      transition: transform .08s ease, opacity .15s ease;
+    }
+    .submit-btn:active { transform: scale(0.985); }
+    .submit-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+    .submit-btn[disabled] { opacity: .55; cursor: default; }
+
+    /* ── 결과 카드 ── */
+    .result-card {
+      margin-top: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 18px 16px 14px;
+      box-shadow: var(--shadow);
+    }
+    .result-card[hidden] { display: none; }
+    .result-meta {
+      margin: 0 0 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-tertiary);
+      letter-spacing: 0.01em;
+    }
+    .result-text {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.62;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .result-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .btn {
+      min-height: var(--tap);
+      border-radius: var(--r-md);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform .08s ease, background-color .15s ease, border-color .15s ease, color .15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .btn-primary { background: var(--accent); color: var(--accent-fg); border: 1.5px solid var(--accent); }
+    .btn-ghost { background: var(--card); color: var(--text); border: 1.5px solid var(--border-strong); }
+    .btn-ghost:hover { border-color: var(--text); }
+
+    /* ── 톤 미세조정 칩 ── */
+    .tone-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .chip {
+      min-height: 38px;
+      padding: 0 13px;
+      border-radius: var(--r-pill);
+      border: 1.5px solid var(--border-strong);
+      background: var(--chip-bg);
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      transition: background-color .12s ease, color .12s ease, border-color .12s ease, transform .08s ease;
+    }
+    .chip:active { transform: scale(0.96); }
+    .chip:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .chip[aria-pressed="true"] {
+      background: var(--chip-active-bg);
+      color: var(--chip-active-fg);
+      border-color: var(--chip-active-bg);
+    }
+
+    /* ── 관리자 문의 푸터 ── */
+    .contact {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .contact-label {
+      font-size: 12px; font-weight: 800; color: var(--text-tertiary);
+      letter-spacing: 0.02em;
+      margin: 0 0 8px;
+    }
+    .contact-btns { display: grid; grid-template-columns: 1fr 1.2fr; gap: 8px; }
+    .btn-subtle {
+      min-height: var(--tap);
+      border-radius: var(--r-md);
+      border: 1.5px solid var(--border);
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 700;
+      transition: border-color .15s ease, color .15s ease, transform .08s ease;
+    }
+    .btn-subtle:hover { border-color: var(--text); color: var(--text); }
+    .btn-subtle:active { transform: scale(0.97); }
+    .btn-subtle:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .footer {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      letter-spacing: 0.02em;
+    }
+
+    /* ── 토스트 ── */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(24px + env(safe-area-inset-bottom));
+      transform: translate(-50%, 12px);
+      background: var(--toast-bg);
+      color: var(--toast-fg);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: var(--r-pill);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+      z-index: 50;
+      max-width: calc(100vw - 40px);
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* ── 결과 등장 애니메이션 ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .fade-up { animation: fadeUp .45s cubic-bezier(.2, .7, .3, 1) both; }
+      .fade-up.is-hidden { animation: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* ── iOS Safari 자동 확대·가로 밀림 방지 (모바일 전용) ── */
+    @media (max-width: 768px) {
+      input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]),
+      select,
+      textarea { font-size: 16px !important; }
+      .wrap { padding-top: 10px; }
+      .hero { padding: 18px 0 16px; }
+    }
+    @media (min-width: 768px) {
+      .wrap { padding-top: 28px; }
+      .hero { padding: 34px 0 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <span class="brand"><span class="brand-dot" aria-hidden="true"></span>페르소나</span>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="다크 모드로 전환" aria-pressed="false">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" />
+        </svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2" />
+          <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" />
+        </svg>
+      </button>
+    </header>
+
+    <main>
+      <section class="hero" aria-label="소개">
+        <h1>페르소나</h1>
+        <p class="sub">상대에 맞게, 말투 전환.</p>
+      </section>
+
+      <section aria-label="말투 변환">
+        <form class="form-card" id="convertForm" novalidate>
+          <div class="field">
+            <div class="field-head">
+              <label for="target">상대</label>
+            </div>
+            <input class="text-input" id="target" name="target" type="text" inputmode="text"
+                   placeholder="교수님, 팀장님, 집주인, 친구…" maxlength="30" autocomplete="off" autocapitalize="off" spellcheck="false" />
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="politeness">예의</label>
+              <span class="pol-value" id="politenessValue" aria-live="polite">3 보통 정중</span>
+            </div>
+            <input class="range" id="politeness" name="politeness" type="range" min="1" max="5" step="1" value="3"
+                   aria-valuetext="3 보통 정중" />
+            <div class="range-ends" aria-hidden="true"><span>1 반말</span><span>5 극존칭</span></div>
+          </div>
+
+          <div class="field" style="margin-bottom: 12px;">
+            <div class="field-head">
+              <label for="message">하고싶은 말</label>
+            </div>
+            <textarea class="text-area" id="message" name="message" rows="3"
+                      placeholder="예: 아 오늘 못 갈 것 같아요" maxlength="800"></textarea>
+          </div>
+
+          <button class="submit-btn" id="submitBtn" type="submit">전환</button>
+        </form>
+
+        <!-- 전환 결과 카드 -->
+        <section class="result-card fade-up is-hidden" id="resultCard" aria-label="변환 결과" hidden>
+          <p class="result-meta" id="resultMeta"></p>
+          <p class="result-text" id="resultText" role="status" aria-live="polite"></p>
+          <div class="result-actions">
+            <button class="btn btn-primary" id="copyBtn" type="button">복사</button>
+            <button class="btn btn-ghost" id="resetBtn" type="button">다시 쓰기</button>
+          </div>
+          <div class="tone-row" role="group" aria-label="톤 미세조정">
+            <button class="chip" id="tonePolite" type="button" data-tone="polite" aria-pressed="false">더 정중하게</button>
+            <button class="chip" id="toneShort" type="button" data-tone="short" aria-pressed="false">더 짧게</button>
+            <button class="chip" id="toneFirm" type="button" data-tone="firm" aria-pressed="false">더 단호하게</button>
+          </div>
+        </section>
+      </section>
+
+      <!-- 관리자 문의 -->
+      <section class="contact" aria-label="관리자 문의">
+        <p class="contact-label">관리자 문의</p>
+        <div class="contact-btns">
+          <button class="btn-subtle" id="copyEmail" type="button" aria-label="관리자 이메일 복사">이메일 복사</button>
+          <button class="btn-subtle" id="contactMail" type="button">메일 보내기</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">© <span id="year">2026</span> 최용호 · persona.choiyongho.kr</footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="/src/converter.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var C = window.PersonaConverter;
+      var THEME_KEY = 'persona-theme';
+
+      /* ── DOM ── */
+      var root = document.documentElement;
+      var themeBtn = document.getElementById('themeToggle');
+      var themeMeta = document.getElementById('themeColor');
+      var form = document.getElementById('convertForm');
+      var targetEl = document.getElementById('target');
+      var messageEl = document.getElementById('message');
+      var slider = document.getElementById('politeness');
+      var polValue = document.getElementById('politenessValue');
+      var submitBtn = document.getElementById('submitBtn');
+      var resultCard = document.getElementById('resultCard');
+      var resultMeta = document.getElementById('resultMeta');
+      var resultText = document.getElementById('resultText');
+      var copyBtn = document.getElementById('copyBtn');
+      var resetBtn = document.getElementById('resetBtn');
+      var toneBtns = Array.prototype.slice.call(document.querySelectorAll('.chip[data-tone]'));
+      var toastEl = document.getElementById('toast');
+      var copyEmailBtn = document.getElementById('copyEmail');
+      var contactMailBtn = document.getElementById('contactMail');
+      var yearEl = document.getElementById('year');
+
+      if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+      /* ── 상태 ── */
+      var state = {
+        tone: 'default',
+        politenessTouched: false,
+        lastInput: null,
+        result: '',
+        busy: false,
+        serverMode: false,   /* /api/convert 가 외부 LLM 설정됨으로 답한 경우만 true */
+        provider: 'local',
+        model: null
+      };
+
+      /* ── 토스트 ── */
+      var toastTimer = null;
+      function showToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 1800);
+      }
+
+      /* ── 테마 ── */
+      function applyTheme(theme) {
+        var isDark = theme === 'dark';
+        if (isDark) root.setAttribute('data-theme', 'dark');
+        else root.removeAttribute('data-theme');
+        if (themeBtn) {
+          themeBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+          themeBtn.setAttribute('aria-label', isDark ? '라이트 모드로 전환' : '다크 모드로 전환');
+        }
+        if (themeMeta) themeMeta.setAttribute('content', isDark ? '#000000' : '#F7F7F7');
+      }
+      (function initTheme() {
+        var saved = null;
+        try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
+        applyTheme(saved === 'dark' ? 'dark' : 'light');
+      })();
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          applyTheme(next);
+          try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+        });
+      }
+
+      /* ── 예의 슬라이더 ── */
+      function levelLabel(n) {
+        var lv = C && C.LEVELS && C.LEVELS[n];
+        return lv ? lv.label : '';
+      }
+      function paintSlider(n) {
+        var pct = ((n - 1) / 4) * 100;
+        slider.style.setProperty('--pct', pct + '%');
+        var text = n + ' ' + levelLabel(n);
+        polValue.textContent = text;
+        slider.setAttribute('aria-valuetext', text);
+      }
+      function setSlider(n, silent) {
+        n = Math.max(1, Math.min(5, parseInt(n, 10) || 3));
+        slider.value = String(n);
+        paintSlider(n);
+        if (!silent) state.politenessTouched = true;
+      }
+      function autoPolitenessFromTarget() {
+        if (state.politenessTouched) return;
+        var guess = C ? C.suggestPoliteness(targetEl.value.trim()) : 3;
+        setSlider(guess, true);
+      }
+      slider.addEventListener('input', function () {
+        state.politenessTouched = true;
+        paintSlider(parseInt(slider.value, 10) || 3);
+      });
+      targetEl.addEventListener('input', autoPolitenessFromTarget);
+      /* slider 초기 표시 */
+      paintSlider(parseInt(slider.value, 10) || 3);
+
+      /* ── 서버 설정 확인 (실패해도 조용히 내장 엔진 사용) ── */
+      (function probeServer() {
+        if (typeof fetch !== 'function' || location.protocol === 'file:') return;
+        /* GitHub Pages 같은 정적 호스팅은 /api 가 없다 → 404 콘솔 로그 없이 조용히 내장 엔진 사용 */
+        if (/(^|\.)github\.io$/i.test(location.hostname)) return;
+        var ctrl = null, timer = null;
+        try { ctrl = new AbortController(); } catch (e) {}
+        if (ctrl) timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 2500);
+        fetch('/api/convert', { method: 'GET', headers: { 'Accept': 'application/json' }, signal: ctrl ? ctrl.signal : undefined })
+          .then(function (res) { return res && res.ok ? res.json() : null; })
+          .then(function (json) {
+            if (timer) clearTimeout(timer);
+            if (json && json.ok && json.configured) {
+              state.serverMode = true;
+              state.provider = json.provider || 'llm';
+              state.model = json.model || null;
+            }
+          })
+          .catch(function () { if (timer) clearTimeout(timer); /* 정적 호스팅이면 그냥 내장 엔진 */ });
+      })();
+
+      /* ── 변환 ── */
+      function currentInput() {
+        return {
+          target: targetEl.value.trim().slice(0, 30),
+          message: messageEl.value.trim().slice(0, 800),
+          politeness: parseInt(slider.value, 10) || 3,
+          tone: state.tone
+        };
+      }
+
+      function setBusy(busy) {
+        state.busy = busy;
+        submitBtn.disabled = busy;
+        submitBtn.textContent = busy ? '전환 중…' : '전환';
+      }
+
+      function showResult(result, meta, providerNote) {
+        state.result = result;
+        resultText.textContent = result;
+        resultMeta.textContent = meta + (providerNote ? ' · ' + providerNote : '');
+        resultCard.hidden = false;
+        resultCard.classList.remove('is-hidden');
+        /* 다시 등장 애니메이션 */
+        resultCard.style.animation = 'none';
+        void resultCard.offsetWidth;
+        resultCard.style.animation = '';
+        try {
+          resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } catch (e) {}
+      }
+
+      function localConvert(input) {
+        return C.convert(input);
+      }
+
+      function runConvert() {
+        if (state.busy) return Promise.resolve();
+        var input = currentInput();
+        if (!input.message) {
+          showToast('하고 싶은 말을 적어 주세요');
+          messageEl.focus();
+          return Promise.resolve();
+        }
+        if (!C) return Promise.resolve();
+        state.lastInput = input;
+
+        /* 외부 AI 미설정이면 0.1초 내장 엔진으로 즉시 변환 */
+        if (!state.serverMode) {
+          var out = localConvert(input);
+          if (out && out.ok) showResult(out.result, out.meta, '');
+          return Promise.resolve();
+        }
+
+        setBusy(true);
+        var ctrl = null, timer = null;
+        try { ctrl = new AbortController(); } catch (e) {}
+        if (ctrl) timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 12000);
+        return fetch('/api/convert', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(input),
+          signal: ctrl ? ctrl.signal : undefined
+        })
+          .then(function (res) { return res && res.ok ? res.json() : null; })
+          .then(function (json) {
+            if (timer) clearTimeout(timer);
+            if (json && json.ok && json.result) {
+              var note = json.fallback ? '' : ((json.provider === 'gemini' ? 'Gemini' : json.provider === 'openai' ? 'OpenAI' : json.provider === 'anthropic' ? 'Claude' : 'AI') + (json.model ? ' · ' + json.model : ''));
+              showResult(json.result, json.meta || '', note);
+            } else {
+              throw new Error('bad_response');
+            }
+          })
+          .catch(function () {
+            if (timer) clearTimeout(timer);
+            /* 서버 실패·타임아웃 → 브라우저 내장 엔진 폴백 */
+            var out = localConvert(input);
+            if (out && out.ok) showResult(out.result, out.meta, '내장 엔진');
+          })
+          .then(function () { setBusy(false); });
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        runConvert();
+      });
+
+      /* ── 톤 칩 ── */
+      function syncToneButtons() {
+        toneBtns.forEach(function (b) {
+          b.setAttribute('aria-pressed', b.getAttribute('data-tone') === state.tone ? 'true' : 'false');
+        });
+      }
+      toneBtns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          var t = b.getAttribute('data-tone');
+          state.tone = (state.tone === t) ? 'default' : t;
+          syncToneButtons();
+          if (state.lastInput) {
+            /* 누르면 즉시 재변환 */
+            var input = currentInput();
+            state.lastInput = input;
+            runConvert();
+          }
+        });
+      });
+
+      /* ── 복사 (iOS 폴백 포함) ── */
+      function copyText(text, okMsg) {
+        var ok = function () { showToast(okMsg || '복사했어요'); };
+        var fallback = function () {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.top = '-1000px';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            ta.setSelectionRange(0, ta.value.length);
+            var done = document.execCommand('copy');
+            document.body.removeChild(ta);
+            if (done) ok();
+            else showToast('복사가 안 돼요 — 길게 눌러 복사해 주세요');
+          } catch (e) {
+            showToast('복사가 안 돼요 — 길게 눌러 복사해 주세요');
+          }
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(ok, fallback);
+        } else {
+          fallback();
+        }
+      }
+      copyBtn.addEventListener('click', function () {
+        if (!state.result) return;
+        copyText(state.result, '복사했어요');
+      });
+
+      /* ── 다시 쓰기 ── */
+      resetBtn.addEventListener('click', function () {
+        targetEl.value = '';
+        messageEl.value = '';
+        state.tone = 'default';
+        state.lastInput = null;
+        state.result = '';
+        state.politenessTouched = false;
+        syncToneButtons();
+        setSlider(C ? C.suggestPoliteness('') : 3, true);
+        resultCard.hidden = true;
+        resultCard.classList.add('is-hidden');
+        resultText.textContent = '';
+        resultMeta.textContent = '';
+        targetEl.focus();
+      });
+
+      /* ── 관리자 문의 (이메일은 정적 HTML에 평문으로 두지 않는다) ── */
+      function adminEmail() {
+        return ['cyh050404', 'naver.com'].join('@');
+      }
+      if (copyEmailBtn) {
+        copyEmailBtn.addEventListener('click', function () {
+          copyText(adminEmail(), '이메일을 복사했어요');
+        });
+      }
+      if (contactMailBtn) {
+        contactMailBtn.addEventListener('click', function () {
+          location.href = 'mailto:' + adminEmail() + '?subject=' + encodeURIComponent('[페르소나] 문의');
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
