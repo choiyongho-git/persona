@@ -57,7 +57,9 @@ def metrics(page):
         sliderVal: document.getElementById('politeness').value,
         polLabel: document.getElementById('politenessValue').textContent,
         resultHidden: document.getElementById('resultCard').hidden,
-        resultText: document.getElementById('resultText').textContent,
+        resultText: document.getElementById('resultText').value,
+        resultTag: document.getElementById('resultText').tagName,
+        resultFont: getComputedStyle(document.getElementById('resultText')).fontSize,
         resultMeta: document.getElementById('resultMeta').textContent,
         toast: document.getElementById('toast').textContent,
         toastShown: document.getElementById('toast').classList.contains('show'),
@@ -109,11 +111,16 @@ def run_flow(page, mode, bucket):
     m = metrics(page)
     check(m["sliderVal"] == "1" and "1 반말" in m["polLabel"], f"[{mode}] '친구' → 자동 1 반말 ({m['polLabel']})")
 
-    # 2) 예시 1 — 교수님 결석 (자동 5)
-    set_inputs(page, "교수님", "아 오늘 몸 안 좋아서 수업 못 갈듯")
+    # 2) 예시 1 — 교수님 결석 (자동 5) — 완성형 메시지 구조
+    set_inputs(page, "교수님", "아 오늘 몸 안 좋아서 수업 못 갈 듯")
     click_convert(page)
     m = metrics(page)
-    check("안녕하세요, 교수님." in m["resultText"], f"[{mode}] 예시1 교수님 인사")
+    orig_text = m["resultText"]
+    check(m["resultTag"] == "TEXTAREA", f"[{mode}] 결과는 편집 가능한 textarea (실제 {m['resultTag']})")
+    check(m["resultFont"] == "16px", f"[{mode}] 결과 편집창 모바일 16px (실제 {m['resultFont']})")
+    check(m["resultText"].startswith("안녕하십니까, 교수님."), f"[{mode}] 예시1 교수님 인사 (안녕하십니까)")
+    check("저는 [수업명]을 수강 중인 [이름]입니다." in m["resultText"], f"[{mode}] 예시1 자기소개 빈칸")
+    check("다름이 아니라" in m["resultText"], f"[{mode}] 예시1 다름이 아니라")
     check("오늘 몸이 좋지 않아서" in m["resultText"], f"[{mode}] 예시1 몸 상태 반영")
     check("수업에 참석하기 어려울 것 같습니다" in m["resultText"], f"[{mode}] 예시1 수업 참석 어려움")
     check("송구합니다" in m["resultText"] or "양해해 주시면" in m["resultText"], f"[{mode}] 예시1 극존칭 마무리")
@@ -124,23 +131,42 @@ def run_flow(page, mode, bucket):
     else:
         page.screenshot(path=os.path.join(SHOT_DIR, "result-390-dark.png"), full_page=True)
 
-    # 3) 복사
+    # 3) 복사 — 원본 변환 결과
     page.click("#copyBtn")
     page.wait_for_timeout(200)
     m = metrics(page)
     check(m["toast"] == "복사했어요" and m["toastShown"], f"[{mode}] 복사 토스트 '복사했어요' ({m['toast']})")
     try:
         clip = page.evaluate("() => navigator.clipboard.readText()")
-        check(clip == m["resultText"], f"[{mode}] 클립보드 내용 = 결과 문장")
+        check(clip == orig_text, f"[{mode}] 클립보드 내용 = 변환 결과")
     except Exception as e:
         check(True, f"[{mode}] 클립보드 읽기 생략({type(e).__name__}) — 토스트로 확인")
 
-    # 4) 톤 칩 — 더 짧게
-    full_len = len(m["resultText"])
+    # 3-1) 결과 편집 → [복사] 는 수정된 텍스트를 복사
+    edited = orig_text.replace("[수업명]", "컴퓨터네트워크").replace("[이름]", "최용호")
+    page.fill("#resultText", edited)
+    page.wait_for_timeout(150)
+    m = metrics(page)
+    check(m["resultText"] == edited and "컴퓨터네트워크" in m["resultText"], f"[{mode}] 결과 편집창에서 빈칸 직접 수정")
+    page.click("#copyBtn")
+    page.wait_for_timeout(200)
+    m = metrics(page)
+    check(m["toast"] == "복사했어요", f"[{mode}] 수정 후 복사 토스트")
+    try:
+        clip2 = page.evaluate("() => navigator.clipboard.readText()")
+        check(clip2 == edited and "최용호" in clip2 and "[수업명]" not in clip2, f"[{mode}] 클립보드 = 수정된 텍스트")
+    except Exception as e:
+        check(True, f"[{mode}] 수정본 클립보드 읽기 생략({type(e).__name__})")
+    if mode == "light":
+        page.screenshot(path=os.path.join(SHOT_DIR, "result-edited-390-light.png"), full_page=True)
+
+    # 4) 톤 칩 — 더 짧게 (편집한 내용은 새 변환 결과로 교체)
+    full_len = len(orig_text)
     page.click("#toneShort")
     page.wait_for_timeout(400)
     m = metrics(page)
-    check(len(m["resultText"]) < full_len and "안녕하세요" not in m["resultText"], f"[{mode}] '더 짧게' 결과 압축 ({len(m['resultText'])}자 < {full_len}자)")
+    check(len(m["resultText"]) < full_len and "안녕하세요" not in m["resultText"] and "안녕하십니까" not in m["resultText"], f"[{mode}] '더 짧게' 결과 압축 ({len(m['resultText'])}자 < {full_len}자)")
+    check("최용호" not in m["resultText"] and "[수업명]" not in m["resultText"], f"[{mode}] 톤 칩 클릭 시 새 변환 결과로 교체")
     check(page.get_attribute("#toneShort", "aria-pressed") == "true", f"[{mode}] '더 짧게' 칩 활성")
     check("짧게" in m["resultMeta"], f"[{mode}] 메타에 '짧게' 표시 ({m['resultMeta']})")
 
@@ -162,7 +188,7 @@ def run_flow(page, mode, bucket):
     page.click("#resetBtn")
     page.wait_for_timeout(200)
     m = metrics(page)
-    check(m["resultHidden"] and page.input_value("#target") == "" and page.input_value("#message") == "", f"[{mode}] 다시 쓰기 → 입력·결과 초기화")
+    check(m["resultHidden"] and m["resultText"] == "" and page.input_value("#target") == "" and page.input_value("#message") == "", f"[{mode}] 다시 쓰기 → 입력·결과 초기화")
     check(m["sliderVal"] == "3" and "3 보통 정중" in m["polLabel"], f"[{mode}] 다시 쓰기 → 슬라이더 3 복귀")
     set_inputs(page, "집주인", "보일러 또 고장났는데 언제 고쳐줘요")
     click_convert(page)
@@ -171,12 +197,13 @@ def run_flow(page, mode, bucket):
     check("수리가 언제 가능하신지" in m["resultText"] and "확인 부탁드려요" in m["resultText"], f"[{mode}] 예시2 수리 일정 확인")
     check("3 보통 정중" in m["resultMeta"] and "집주인 톤" in m["resultMeta"], f"[{mode}] 예시2 메타 '{m['resultMeta']}'")
 
-    # 8) 예시 3 — 팀장님 거절
+    # 8) 예시 3 — 팀장님 거절 (완성형 4 격식)
     page.click("#resetBtn")
     set_inputs(page, "팀장님", "그 일 좀 힘들 것 같아요")
     click_convert(page)
     m = metrics(page)
-    check("안녕하세요, 팀장님." in m["resultText"] and "그 일은" in m["resultText"], f"[{mode}] 예시3 팀장님·그 일은")
+    check("안녕하십니까, 팀장님." in m["resultText"] and "그 일은" in m["resultText"], f"[{mode}] 예시3 팀장님·그 일은")
+    check("저는 [부서]에서 근무 중인 [이름]입니다." in m["resultText"] and "다름이 아니라" in m["resultText"], f"[{mode}] 예시3 완성형 빈칸 구조")
     check("진행하기 어려울 것 같습니다" in m["resultText"], f"[{mode}] 예시3 거절 표현")
     check("4 격식" in m["resultMeta"] and "팀장님 톤" in m["resultMeta"], f"[{mode}] 예시3 메타 '{m['resultMeta']}'")
 
@@ -189,7 +216,7 @@ def run_flow(page, mode, bucket):
 
     # 10) 교차 — 교수님 + 슬라이더 1 반말
     page.click("#resetBtn")
-    set_inputs(page, "교수님", "아 오늘 몸 안 좋아서 수업 못 갈듯")
+    set_inputs(page, "교수님", "아 오늘 몸 안 좋아서 수업 못 갈 듯")
     page.evaluate("""() => {
         const s = document.getElementById('politeness');
         s.value = '1';
@@ -213,8 +240,38 @@ def run_flow(page, mode, bucket):
     click_convert(page)
     m = metrics(page)
     check("5 극존칭" in m["resultMeta"], f"[{mode}] 교차 친구+5 극존칭 메타 '{m['resultMeta']}'")
-    check("안녕하세요." in m["resultText"] and "것 같습니다" in m["resultText"], f"[{mode}] 교차 친구+5 극존칭 문장 '{m['resultText']}'")
+    check("안녕하십니까." in m["resultText"] and "것 같습니다" in m["resultText"], f"[{mode}] 교차 친구+5 극존칭 문장 '{m['resultText']}'")
 
+    # 11-1) 교수님 + 발표 피드백 해줘 (완성형 메시지)
+    page.click("#resetBtn")
+    set_inputs(page, "교수님", "발표 피드백 해줘")
+    click_convert(page)
+    m = metrics(page)
+    check(m["resultText"].startswith("안녕하십니까, 교수님. 저는 [수업명]을 수강 중인 [이름]입니다. 다름이 아니라 이번 발표와 관련해 부족한 부분이나 보완할 점이 있을지 여쭙고 싶어 연락드렸습니다."), f"[{mode}] 교수님 발표 피드백 완성형 구조 '{m['resultText']}'")
+    check(m["resultText"].endswith("바쁘신 와중에도 편하실 때 피드백 부탁드립니다. 감사합니다."), f"[{mode}] 교수님 발표 피드백 마무리")
+    if mode == "light":
+        page.screenshot(path=os.path.join(SHOT_DIR, "feedback-390-light.png"), full_page=True)
+
+    # 11-2) 생일축하메세지 — 교수님은 생신, 친구는 생일
+    page.click("#resetBtn")
+    set_inputs(page, "교수님", "생일축하메세지")
+    click_convert(page)
+    m = metrics(page)
+    check("교수님 생신을 진심으로 축하드립니다." in m["resultText"] and "[수업명]" in m["resultText"], f"[{mode}] 생일축하메세지(교수님) → 생신 완성형 '{m['resultText']}'")
+    if mode == "light":
+        page.screenshot(path=os.path.join(SHOT_DIR, "birthday-390-light.png"), full_page=True)
+    page.click("#resetBtn")
+    set_inputs(page, "친구", "생일축하메세지")
+    click_convert(page)
+    m = metrics(page)
+    check(m["resultText"] == "생일 축하해! 좋은 하루 보내.", f"[{mode}] 생일축하메세지(친구) → 반말 '{m['resultText']}'")
+
+    # 11-3) 팀장님 + 내일 회의 미뤄도 될까 (4 격식)
+    page.click("#resetBtn")
+    set_inputs(page, "팀장님", "내일 회의 미뤄도 될까")
+    click_convert(page)
+    m = metrics(page)
+    check("안녕하십니까, 팀장님." in m["resultText"] and "[부서]" in m["resultText"] and "내일 회의 일정을 다른 날로 조정하고 싶습니다." in m["resultText"], f"[{mode}] 팀장님 회의 연기 완성형 '{m['resultText']}'")
     # 12) 관리자 문의 — 이메일 복사
     page.click("#copyEmail")
     page.wait_for_timeout(200)

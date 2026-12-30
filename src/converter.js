@@ -16,7 +16,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var VERSION = '1.1.0';
+  var VERSION = '1.2.0';
 
   /* ── 예의 5단계 ─────────────────────────────────────────── */
   var LEVELS = {
@@ -69,10 +69,19 @@
   /* ── 의도 규칙 (앞의 규칙이 우선) ────────────────────────── */
   var INTENT_RULES = [
     { key: 'thanks',   re: /(감사|고마|고맙|덕분|수고했|수고하셨|수고 많|잘 먹었|잘 받았)/ },
-    { key: 'absence',  re: /(결석|빠질게|빠질|참석.{0,5}못|(수업|강의|회의|미팅|약속|모임|근무|출근|시험|발표|교육|상담|면담|데이트|일정).{0,6}못\s?(가|감|갈|오|올|나|나올|출근|들어가|참석|보)|못\s?(가|감|갈|오|올|나|나올|출근|참석)(\s?(것|듯|거|게))?.{0,4}$|안\s?(갈|감|가|올|오|나갈)|참석이 어렵|참석 못|못하겠|못 할 것 같|못할 것 같)/ },
+    { key: 'birthday', re: /(생일|생신|환갑|칠순|팔순|돌잔치|탄신|생일축하|생신축하)/ },
+    { key: 'season',   re: /(새해|신년|명절|연말|연시|설날|설\s?연휴|설\s?명절|추석|한가위|크리스마스|성탄|어버이날|스승의\s?날|어린이날|발렌타인|화이트데이)/ },
+    { key: 'congrats', re: /(축하|합격|승진|진급|결혼|출산|취업|취뽀|개업|수상|입학|졸업|득남|득녀|장가|시집|건승|고생했|고생 많|붙었)/ },
+    { key: 'comfort',  re: /(쾌유|쾌차|몸조리|아프|아픈|편찮|병원|입원|수술|위로|힘내|안부|잘\s?지내|잘\s?지냈|오랜만|근황|건강|환절기|감기\s?조심|몸\s?조심)/ },
+    { key: 'absence',  re: /(결석|병결|결근|빠질게|빠질|참석.{0,5}못|(수업|강의|회의|미팅|약속|모임|근무|출근|시험|발표|교육|상담|면담|데이트|일정).{0,6}못\s?(가|감|갈|오|올|나|나올|출근|들어가|참석|보)|못\s?(가|감|갈|오|올|나|나올|출근|참석)(\s?(것|듯|거|게))?.{0,4}$|안\s?(갈|감|가|올|오|나갈)|참석이 어렵|참석 못|못하겠|못 할 것 같|못할 것 같)/ },
+    { key: 'submission', re: /(과제|레포트|리포트|보고서|숙제|발표|제출물|제출).{0,14}(늦|연장|미루|미뤄|못\s?내|내도|어려|힘들)|(기한|마감|제출).{0,5}(연장|늘려|미뤄|미뤄도|미루|바꾸|바꿔|늦)|(늦게\s?내|기한\s?연장|제출\s?연장|마감\s?연장|제출\s?늦)/ },
     { key: 'lateness', re: /(지각|늦을|늦게|늦겠|늦을 거|늦어질|분 늦|좀 늦|조금 늦)/ },
     { key: 'postpone', re: /(연기|미루|미뤄|다음에|다음\s?날|다른\s?날|다음\s?주|날짜.{0,3}(바꾸|변경|조정)|일정.{0,3}(바꾸|변경|조정)|재조정|뒤로\s?미|순연)/ },
     { key: 'complaint',re: /(고장|수리|고쳐|고쳐줘|환불|항의|보상|누수|물이\s?새|물\s?새|작동|안\s?돼요|안돼요|불편|냉방|난방|보일러|에어컨|인터넷|와이파이|전기|수도|하자|파손|불량|컴플레인|문제가\s?있|이상해|이상함|고쳐\s?주|수리해|교체해|점검)/ },
+    { key: 'recommendation', re: /(추천서|추천사|추천\s?편지|추천\s?부탁|추천해\s?주|추천\s?좀)/ },
+    { key: 'feedback', re: /(피드백|첨삭|검토|봐\s?줘|봐\s?주|봐줄|살펴봐|살펴\s?줘|조언|의견\s?(좀|주|줘|주세요|구해|듣|여쭤|물어)|확인해\s?줘|확인해\s?주|확인\s?부탁|확인\s?좀|물어보고|여쭤|여쭐)/ },
+    { key: 'meeting',  re: /(면담|상담|미팅\s?잡|약속\s?잡|시간\s?잡|방문\s?하고|찾아뵈|찾아\s?가도|만날\s?수\s?있|얼굴\s?뵈)/ },
+    { key: 'grade',    re: /(성적|점수|학점|출석|시험\s?결과|재수강|학점\s?정정|채점|성적표)/ },
     { key: 'reminder', re: /(언제쯤|언제\s?(되|돼|가|오|와|끝|할|해|주|줄|나와|나|까지)|어디까지|어떻게\s?(됐|돼|되|진행)|진행\s?(상황|어때|됐)|아직인가|아직\s?(안|못|이)|빨리|확인\s?(좀|부탁|해|하고)|독촉|처리\s?(됐|돼|상황|해)|결과\s?(나왔|알려|어때)|소식|연락\s?(?:없|없어|안|줬))/ },
     { key: 'refusal',  re: /(힘들\s?것\s?같|힘들\s?듯|힘들어|힘들다|힘들|어려울\s?것\s?같|어려울\s?듯|어려워|어렵다|어렵|안\s?될\s?것\s?같|안될\s?것\s?같|안\s?될\s?듯|안될\s?듯|못\s?할\s?것\s?같|못할\s?것\s?같|못\s?할\s?듯|부담|빼(?:고|줘|주세요|도)|사양|거절|(?:^|\s)안\s?(?:할래|할게|해|돼|될)|싫어|별로|곤란)/ },
     { key: 'inquiry',  re: /(문의|질문|여쭤|여쭐|물어|알려|가능한지|가능할까|가능해|가능한가|가능한가요|부탁|해줘|해줄|도와|도움|필요|어떻게\s?해|어떻게\s?하|궁금|알고\s?싶|신청|예약|변경하고\s?싶|하고\s?싶|\?$|\? )/ },
@@ -247,6 +256,8 @@
     }
     /* 집주인·부동산·고객·일반 같은 역할명은 호칭으로 부르지 않는다 */
     if (rel.key === 'client' && /담당|기사|주무관|영업/.test(t)) return pol >= 4 ? addNim(t) : t;
+    if (rel.key === 'boss' && /(상사|직속|회사)/.test(t)) return pol >= 3 ? '팀장님' : t;
+    if (rel.key === 'client' && /(거래처|고객|업체|고객사|클라이언트)/.test(t)) return pol >= 3 ? '담당자님' : t;
     return '';
   }
   function maxIndex(arr, s) {
@@ -271,6 +282,50 @@
       return voc ? voc + ', ' : '';
     }
     return greetPrefix(rel, target, pol);
+  }
+
+  /* ── 완성형 격식 메시지 구조 (예의 4~5) ─────────────────────
+     인사 → 자기소개·소속 빈칸 → 다름이 아니라 → 본론 → 정중한 마무리 */
+  function introFor(rel, pol) {
+    if (pol < 4) return '';
+    switch (rel.key) {
+      case 'professor': return '저는 [수업명]을 수강 중인 [이름]입니다.';
+      case 'boss':      return '저는 [부서]에서 근무 중인 [이름]입니다.';
+      case 'client':    return '저는 [소속] 담당 [이름]입니다.';
+      case 'landlord':  return '저는 [호수]에 거주 중인 [이름]입니다.';
+      case 'parttime':  return '저는 [근무지]에서 근무 중인 [이름]입니다.';
+      case 'senior':    return '저는 [소속] [이름]입니다.';
+      case 'stranger':  return '저는 [이름]이라고 합니다.';
+      default: return '';
+    }
+  }
+  function greetingFormal(rel, target, pol) {
+    var voc = vocative(rel, target, pol);
+    return voc ? '안녕하십니까, ' + voc + '.' : '안녕하십니까.';
+  }
+  function formalOpen(rel, target, pol) {
+    var g = greetingFormal(rel, target, pol);
+    var intro = introFor(rel, pol);
+    return g + (intro ? ' ' + intro : '');
+  }
+  function formalLead(rel, target, pol) {
+    return formalOpen(rel, target, pol) + ' 다름이 아니라 ';
+  }
+  function openWithBlank(rel, target, pol) {
+    var voc = vocative(rel, target, pol);
+    var intro = introFor(rel, pol);
+    var o = greetingFormal(rel, target, pol);
+    if (intro) o += ' ' + intro;
+    if (!voc && !intro) o = '안녕하십니까, [이름]님.';
+    return o;
+  }
+  function docOf(raw, fallback) {
+    var m = String(raw || '').match(/(발표|과제|레포트|리포트|보고서|ppt|피피티|논문|초안|계획서|자기소개서|지원서|원고|기획안|프로젝트|숙제|자료)/i);
+    return m ? m[1] : (fallback || '');
+  }
+  function waGwa(w) {
+    var s = String(w || '');
+    return s + (hasBatchim(s) ? '과' : '와');
   }
 
   /* ── 의도 감지 ───────────────────────────────────────────── */
@@ -474,14 +529,15 @@
       if (pol === 1) return greetPrefix(rel, target, pol) + lead + ' ' + ev + ' 못 갈 것 같아. 양해해 줘.';
       if (pol === 2) return greetPrefix(rel, target, pol) + lead + ' ' + ev + '에 못 갈 것 같아요. 양해 부탁해요.';
       if (pol === 3) return greetPrefix(rel, target, pol) + ' ' + lead + ' ' + ev + '에 참석하기 어렵습니다. 양해 부탁드려요.';
-      return greetPrefix(rel, target, pol) + ' ' + lead + ' ' + ev + '에 참석할 수 없습니다. 양해 부탁드립니다.';
+      if (pol === 4) return formalLead(rel, target, pol) + lead + ' ' + ev + '에 참석할 수 없습니다. 양해 부탁드립니다. 감사합니다.';
+      return formalLead(rel, target, pol) + lead + ' ' + ev + '에 참석할 수 없습니다. 양해 부탁드리겠습니다. 송구합니다.';
     }
 
     if (pol === 1) return greetPrefix(rel, target, pol) + lead + ' ' + ev + '에 못 갈 것 같아. 미안.';
     if (pol === 2) return greetPrefix(rel, target, pol) + lead + ' ' + ev + '에 못 갈 것 같아요. 미안해요.';
     if (pol === 3) return greetPrefix(rel, target, pol) + ' ' + lead + ' ' + ev + '에 참석하기 어려울 것 같아요. 죄송해요. 양해 부탁드려요.';
-    if (pol === 4) return greetPrefix(rel, target, pol) + ' ' + lead + ' ' + ev + '에 참석하기 어려울 것 같습니다. 죄송합니다. 양해 부탁드립니다.';
-    return greetPrefix(rel, target, pol) + ' 다름이 아니라 ' + lead + ' ' + ev + '에 참석하기 어려울 것 같습니다. 불편을 드려 송구합니다. 너그럽게 양해해 주시면 감사하겠습니다.';
+    if (pol === 4) return formalLead(rel, target, pol) + lead + ' ' + ev + '에 참석하기 어려울 것 같습니다. 죄송합니다. 양해 부탁드립니다.';
+    return formalLead(rel, target, pol) + lead + ' ' + ev + '에 참석하기 어려울 것 같습니다. 불편을 드려 송구합니다. 너그럽게 양해해 주시면 감사하겠습니다.';
   }
 
   function composeLateness(rel, target, f, pol, tone) {
@@ -504,14 +560,15 @@
       if (pol === 1) return greetPrefix(rel, target, pol) + lead + ev + '에 ' + mins + '늦을 것 같아. 양해해 줘.';
       if (pol === 2) return greetPrefix(rel, target, pol) + lead + ev + '에 ' + mins + '늦을 것 같아요. 양해 부탁해요.';
       if (pol === 3) return greetPrefix(rel, target, pol) + ' ' + lead + ev + '에 ' + mins + '지각하게 될 것 같습니다. 양해 부탁드려요.';
-      return greetPrefix(rel, target, pol) + ' ' + lead + ev + '에 ' + mins + '지각할 수밖에 없습니다. 양해 부탁드립니다.';
+      if (pol === 4) return formalLead(rel, target, pol) + lead + ev + '에 ' + mins + '지각하게 될 것 같습니다. 양해 부탁드립니다.';
+      return formalLead(rel, target, pol) + lead + ev + '에 ' + mins + '지각하게 될 것 같습니다. 양해 부탁드리겠습니다. 송구합니다.';
     }
 
     if (pol === 1) return greetPrefix(rel, target, pol) + lead + ev + '에 ' + (mins || '조금 ') + '늦을 것 같아. 미안.';
     if (pol === 2) return greetPrefix(rel, target, pol) + lead + ev + '에 ' + mins + '다소 늦을 것 같아요. 미안해요.';
     if (pol === 3) return greetPrefix(rel, target, pol) + ' ' + lead + ev + '에 ' + mins + '다소 늦을 것 같아요. 죄송해요. 서둘러 가겠습니다.';
-    if (pol === 4) return greetPrefix(rel, target, pol) + ' ' + lead + ev + '에 ' + mins + '다소 늦을 것 같습니다. 죄송합니다. 서둘러 가겠습니다.';
-    return greetPrefix(rel, target, pol) + ' ' + lead + ev + '에 ' + mins + '다소 늦을 것 같습니다. 서둘러 가겠습니다. 불편을 드려 송구합니다.';
+    if (pol === 4) return formalLead(rel, target, pol) + lead + ev + '에 ' + mins + '다소 늦을 것 같습니다. 죄송합니다. 서둘러 가겠습니다.';
+    return formalLead(rel, target, pol) + lead + ev + '에 ' + mins + '다소 늦을 것 같습니다. 서둘러 가겠습니다. 불편을 드려 송구합니다.';
   }
 
   function apologyReason(cleaned) {
@@ -537,13 +594,14 @@
       if (pol <= 1) return greetPrefix(rel, target, pol) + (reason ? reason + ' ' : '') + '미안. 앞으로 조심할게.';
       if (pol === 2) return greetPrefix(rel, target, pol) + (reason ? reason + ' ' : '') + '미안해요. 앞으로는 조심할게요.';
       if (pol === 3) return greetPrefix(rel, target, pol) + ' ' + (reason ? reason + ' ' : '') + '정말 죄송합니다. 같은 일이 반복되지 않도록 하겠습니다.';
-      return greetPrefix(rel, target, pol) + ' ' + (reason ? reason + ' ' : '') + '이번 일은 제 잘못입니다. 죄송합니다. 같은 일이 반복되지 않도록 하겠습니다.';
+      if (pol === 4) return formalOpen(rel, target, pol) + ' ' + (reason ? reason + ' ' : '') + '이번 일은 제 잘못입니다. 죄송합니다. 같은 일이 반복되지 않도록 하겠습니다.';
+      return formalOpen(rel, target, pol) + ' ' + (reason ? reason + ' ' : '') + '이번 일은 제 잘못입니다. 송구합니다. 같은 일이 반복되지 않도록 하겠습니다.';
     }
     if (pol === 1) return greetPrefix(rel, target, pol) + (reason ? reason + ' ' : '') + '미안. 앞으로 조심할게.';
     if (pol === 2) return greetPrefix(rel, target, pol) + (reason ? reason + ' ' : '') + '미안해요. 앞으로 조심할게요.';
     if (pol === 3) return greetPrefix(rel, target, pol) + ' ' + (reason ? reason + ' ' : '') + '죄송해요. 앞으로 조심하겠습니다.';
-    if (pol === 4) return greetPrefix(rel, target, pol) + ' ' + (reason ? reason + ' ' : '') + '죄송합니다. 앞으로 조심하겠습니다.';
-    return greetPrefix(rel, target, pol) + ' ' + (reason ? reason + ' ' : '') + '불편을 드려 송구합니다. 같은 일이 없도록 조심하겠습니다. 너그럽게 봐 주시면 감사하겠습니다.';
+    if (pol === 4) return formalOpen(rel, target, pol) + ' ' + (reason ? reason + ' ' : '') + '죄송합니다. 앞으로 조심하겠습니다.';
+    return formalOpen(rel, target, pol) + ' ' + (reason ? reason + ' ' : '') + '불편을 드려 송구합니다. 같은 일이 없도록 조심하겠습니다. 너그럽게 봐 주시면 감사하겠습니다.';
   }
 
   function composePostpone(rel, target, f, pol, tone) {
@@ -552,26 +610,35 @@
     var evPlain = evSched.replace(/을$/, ''); /* "수업 일정" / "일정" */
     var targetDay = /다음\s?주/.test(f.raw) ? '다음 주' : (/주말/.test(f.raw) ? '주말' : '다른 날');
     var toDay = withRo(targetDay);
+    /* "내일 회의 미뤄"처럼 원래 일정이 언급됐고 대상 날짜와 다른 경우 앞에 붙인다 */
+    var whenPrefix = '';
+    if (f.when && f.when !== targetDay && f.when.indexOf(targetDay) < 0 && targetDay.indexOf(f.when) < 0) {
+      whenPrefix = f.when + ' ';
+    }
+    var dSched = whenPrefix + evSched;
+    var dPlain = whenPrefix + evPlain;
     var voc = vocative(rel, target, pol);
 
     if (tone === 'short') {
       var sp = shortPrefix(rel, target, pol);
-      if (pol === 1) return sp + evPlain + ' ' + toDay + ' 미뤄도 돼?';
-      if (pol === 2) return sp + evPlain + ' ' + toDay + ' 미뤄도 될까요?';
-      if (pol === 3) return sp + evSched + ' ' + toDay + ' 조정할 수 있을까요?';
-      return sp + evSched + ' ' + toDay + ' 조정할 수 있을지 문의드립니다.';
+      if (pol === 1) return sp + dPlain + ' ' + toDay + ' 미뤄도 돼?';
+      if (pol === 2) return sp + dPlain + ' ' + toDay + ' 미뤄도 될까요?';
+      if (pol === 3) return sp + dSched + ' ' + toDay + ' 조정할 수 있을까요?';
+      if (pol === 4) return sp + dSched + ' ' + toDay + ' 조정할 수 있을지 문의드립니다.';
+      return sp + dSched + ' ' + toDay + ' 조정할 수 있을지 여쭙습니다.';
     }
     if (tone === 'firm') {
-      if (pol === 1) return greetPrefix(rel, target, pol) + evPlain + ' ' + toDay + ' 미뤄야 할 것 같아. 가능한 날 알려 줘.';
-      if (pol === 2) return greetPrefix(rel, target, pol) + evPlain + ' ' + toDay + ' 미뤄야 할 것 같아요. 가능한 날 알려 주세요.';
-      if (pol === 3) return greetPrefix(rel, target, pol) + ' ' + evSched + ' ' + toDay + ' 조정해야 할 것 같습니다. 가능한 날짜를 알려 주세요.';
-      return greetPrefix(rel, target, pol) + ' ' + evSched + ' ' + toDay + ' 조정해야 할 것 같습니다. 가능한 날짜를 회신 부탁드립니다.';
+      if (pol === 1) return greetPrefix(rel, target, pol) + dPlain + ' ' + toDay + ' 미뤄야 할 것 같아. 가능한 날 알려 줘.';
+      if (pol === 2) return greetPrefix(rel, target, pol) + dPlain + ' ' + toDay + ' 미뤄야 할 것 같아요. 가능한 날 알려 주세요.';
+      if (pol === 3) return greetPrefix(rel, target, pol) + ' ' + dSched + ' ' + toDay + ' 조정해야 할 것 같습니다. 가능한 날짜를 알려 주세요.';
+      if (pol === 4) return formalLead(rel, target, pol) + dSched + ' ' + toDay + ' 조정해야 할 것 같습니다. 가능한 날짜를 알려 주시면 맞춰 진행하겠습니다. 양해 부탁드립니다.';
+      return formalLead(rel, target, pol) + dSched + ' ' + toDay + ' 조정해야 할 것 같습니다. 번거로우시겠지만 가능한 날짜를 회신해 주시면 감사하겠습니다. 양해 부탁드리겠습니다.';
     }
-    if (pol === 1) return greetPrefix(rel, target, pol) + evPlain + ' ' + toDay + ' 미뤄도 될까? 가능한 날 알려 줘.';
-    if (pol === 2) return greetPrefix(rel, target, pol) + evPlain + ' ' + toDay + ' 미뤄도 될까요? 가능한 날 알려 주세요.';
-    if (pol === 3) return greetPrefix(rel, target, pol) + ' ' + evSched + ' ' + toDay + ' 조정하고 싶어요. 가능한 날짜가 있으실까요?';
-    if (pol === 4) return greetPrefix(rel, target, pol) + ' ' + evSched + ' ' + toDay + ' 조정하고 싶습니다. 가능한 날짜를 알려 주시면 맞춰 진행하겠습니다.';
-    return greetPrefix(rel, target, pol) + ' 다름이 아니라 ' + evSched + ' ' + toDay + ' 조정하고 싶습니다. 혹시 가능한 날짜가 있으실까요? 확인 부탁드리겠습니다.';
+    if (pol === 1) return greetPrefix(rel, target, pol) + dPlain + ' ' + toDay + ' 미뤄도 될까? 가능한 날 알려 줘.';
+    if (pol === 2) return greetPrefix(rel, target, pol) + dPlain + ' ' + toDay + ' 미뤄도 될까요? 가능한 날 알려 주세요.';
+    if (pol === 3) return greetPrefix(rel, target, pol) + ' ' + dSched + ' ' + toDay + ' 조정하고 싶어요. 가능한 날짜가 있으실까요?';
+    if (pol === 4) return formalLead(rel, target, pol) + dSched + ' ' + toDay + ' 조정하고 싶습니다. 가능한 날짜를 알려 주시면 맞춰 진행하겠습니다. 감사합니다.';
+    return formalLead(rel, target, pol) + dSched + ' ' + toDay + ' 조정할 수 있을지 여쭙고 싶어 연락드렸습니다. 가능한 날짜를 알려 주시면 맞춰 진행하겠습니다. 바쁘신 와중에도 확인 부탁드립니다. 감사합니다.';
   }
 
   function composeComplaint(rel, target, f, pol, tone) {
@@ -586,19 +653,21 @@
         if (pol === 1) return spR + '환불 받고 싶어. 절차 알려 줘.';
         if (pol === 2) return spR + '환불 받고 싶어요. 절차 알려 주세요.';
         if (pol === 3) return spR + '환불 절차를 안내해 주세요.';
-        return spR + '환불 절차를 안내해 주세요.';
+        if (pol === 4) return spR + '환불 절차를 안내해 주십시오.';
+        return spR + '환불 절차를 안내해 주시면 감사하겠습니다.';
       }
       if (tone === 'firm') {
         if (pol === 1) return greetPrefix(rel, target, pol) + subj + ' 환불 처리해 줘. 절차 알려 줘.';
         if (pol === 2) return greetPrefix(rel, target, pol) + subj + ' 환불 처리 부탁해요. 절차 알려 주세요.';
         if (pol === 3) return greetPrefix(rel, target, pol) + ' ' + subj + ' 환불을 요청드립니다. 처리 절차를 알려 주세요.';
-        return greetPrefix(rel, target, pol) + ' ' + subj + ' 환불을 요청드립니다. 처리 절차를 회신 부탁드립니다.';
+        if (pol === 4) return formalLead(rel, target, pol) + subj + ' 환불을 요청드립니다. 처리 절차를 회신 부탁드립니다.';
+        return formalLead(rel, target, pol) + subj + ' 환불을 요청드립니다. 처리 절차를 회신 부탁드리겠습니다. 감사합니다.';
       }
       if (pol === 1) return greetPrefix(rel, target, pol) + subj + ' 환불 받고 싶어. 절차 알려 줘.';
       if (pol === 2) return greetPrefix(rel, target, pol) + subj + ' 환불 받고 싶어요. 절차 알려 주세요.';
       if (pol === 3) return greetPrefix(rel, target, pol) + ' ' + subj + ' 관련해 불편을 겪어 연락드려요. 환불 절차를 안내해 주시면 감사하겠습니다.';
-      if (pol === 4) return greetPrefix(rel, target, pol) + ' ' + subj + ' 관련해 불편을 겪어 연락드립니다. 환불 절차를 안내해 주시면 감사하겠습니다.';
-      return greetPrefix(rel, target, pol) + ' ' + subj + ' 관련해 불편을 겪어 연락드립니다. 번거로우시겠지만 환불 절차를 안내해 주시면 감사하겠습니다.';
+      if (pol === 4) return formalLead(rel, target, pol) + subj + ' 관련해 불편을 겪어 연락드립니다. 환불 절차를 안내해 주시면 감사하겠습니다. 감사합니다.';
+      return formalLead(rel, target, pol) + subj + ' 관련해 불편을 겪어 연락드립니다. 번거로우시겠지만 환불 절차를 안내해 주시면 감사하겠습니다. 감사합니다.';
     }
 
     /* 수리·고장 계열 */
@@ -610,8 +679,8 @@
         if (pol === 1) return greetPrefix(rel, target, pol) + dev + '에서 물이 새고 있는데 수리 언제 해 줄 수 있어?';
         if (pol === 2) return greetPrefix(rel, target, pol) + dev + '에서 물이 새고 있는데 수리 언제 가능한지 알려 주실 수 있어요?';
         if (pol === 3) return greetPrefix(rel, target, pol) + ' ' + dev + '에서 물이 새고 있어요. 수리 일정을 확인 부탁드려요.';
-        if (pol === 4) return greetPrefix(rel, target, pol) + ' ' + dev + '에서 물이 새고 있습니다. 수리 일정을 확인 부탁드립니다.';
-        return greetPrefix(rel, target, pol) + ' ' + dev + '에서 물이 새고 있습니다. 수리 일정을 확인해 주시면 감사하겠습니다.';
+        if (pol === 4) return formalLead(rel, target, pol) + dev + '에서 물이 새고 있습니다. 수리 일정을 확인 부탁드립니다. 감사합니다.';
+        return formalLead(rel, target, pol) + dev + '에서 물이 새고 있습니다. 수리 일정을 확인해 주시면 감사하겠습니다. 감사합니다.';
       }
       if (tone === 'short') {
         var spC = shortPrefix(rel, target, pol);
@@ -625,14 +694,14 @@
         if (pol === 1) return greetPrefix(rel, target, pol) + devS + ' ' + rep + '고장 났어. 수리 언제 해 줄지 알려 줘.';
         if (pol === 2) return greetPrefix(rel, target, pol) + devS + ' ' + rep + '고장 났어요. 수리가 언제 가능한지 알려 주세요.';
         if (pol === 3) return greetPrefix(rel, target, pol) + ' ' + devS + ' ' + rep + '고장이 났습니다. 수리가 언제 가능한지 알려 주세요.';
-        if (pol === 4) return greetPrefix(rel, target, pol) + ' ' + devS + ' ' + rep + '고장이 났습니다. 수리가 언제 가능한지 회신 부탁드립니다.';
-        return greetPrefix(rel, target, pol) + ' ' + devS + ' ' + rep + '고장이 났습니다. 수리가 언제 가능한지 회신 부탁드리겠습니다. 계속 같은 문제가 반복되고 있어 빠른 확인이 필요합니다.';
+        if (pol === 4) return formalLead(rel, target, pol) + devS + ' ' + rep + '고장이 났습니다. 수리가 언제 가능한지 회신 부탁드립니다.';
+        return formalLead(rel, target, pol) + devS + ' ' + rep + '고장이 났습니다. 수리가 언제 가능한지 회신 부탁드리겠습니다. 계속 같은 문제가 반복되고 있어 빠른 확인이 필요합니다.';
       }
       if (pol === 1) return greetPrefix(rel, target, pol) + devS + ' ' + rep + '고장 났는데 언제 고쳐 줄 수 있어?';
       if (pol === 2) return greetPrefix(rel, target, pol) + devS + ' ' + rep + '고장 났는데 언제 고쳐 주실 수 있어요?';
       if (pol === 3) return greetPrefix(rel, target, pol) + ' ' + devS + ' ' + rep + '고장이 났는데, 수리가 언제 가능하신지 확인 부탁드려요.';
-      if (pol === 4) return greetPrefix(rel, target, pol) + ' ' + devS + ' ' + rep + '고장이 났는데, 수리가 언제 가능하신지 확인 부탁드립니다.';
-      return greetPrefix(rel, target, pol) + ' ' + devS + ' ' + rep + '고장이 났는데, 수리가 언제 가능하신지 확인 부탁드리겠습니다.';
+      if (pol === 4) return formalLead(rel, target, pol) + devS + ' ' + rep + '고장이 났는데, 수리가 언제 가능하신지 확인 부탁드립니다. 감사합니다.';
+      return formalLead(rel, target, pol) + devS + ' ' + rep + '고장이 났는데, 수리가 언제 가능하신지 확인 부탁드리겠습니다. 번거로우시겠지만 빠른 확인 부탁드립니다. 감사합니다.';
     }
 
     /* 일반 불편·항의 */
@@ -640,8 +709,8 @@
     if (pol === 1) return greetPrefix(rel, target, pol) + subjC + ' 문제가 있어. 확인해 줘.';
     if (pol === 2) return greetPrefix(rel, target, pol) + subjC + ' 문제가 있어요. 확인해 주세요.';
     if (pol === 3) return greetPrefix(rel, target, pol) + ' ' + subjC + ' 불편 사항이 있어 연락드려요. 확인 부탁드려요.';
-    if (pol === 4) return greetPrefix(rel, target, pol) + ' ' + subjC + ' 불편 사항이 있어 연락드립니다. 확인 부탁드립니다.';
-    return greetPrefix(rel, target, pol) + ' ' + subjC + ' 불편 사항이 있어 연락드립니다. 확인해 주시면 감사하겠습니다.';
+    if (pol === 4) return formalLead(rel, target, pol) + subjC + ' 불편 사항이 있어 연락드립니다. 확인 부탁드립니다. 감사합니다.';
+    return formalLead(rel, target, pol) + subjC + ' 불편 사항이 있어 연락드립니다. 확인해 주시면 감사하겠습니다. 감사합니다.';
   }
 
   function composeReminder(rel, target, f, pol, tone) {
@@ -662,13 +731,14 @@
       if (pol === 1) return greetPrefix(rel, target, pol) + subjT + ' 아직 안 됐어. 언제까지 될지 알려 줘.';
       if (pol === 2) return greetPrefix(rel, target, pol) + subjT + ' 아직 안 됐어요. 언제까지 가능한지 알려 주세요.';
       if (pol === 3) return greetPrefix(rel, target, pol) + ' ' + subjT + ' 아직 확인되지 않고 있습니다. 언제까지 가능한지 알려 주세요.';
-      return greetPrefix(rel, target, pol) + ' ' + subjT + ' 아직 확인되지 않고 있습니다. 언제까지 가능한지 회신 부탁드립니다.';
+      if (pol === 4) return formalLead(rel, target, pol) + subjT + ' 아직 확인되지 않고 있습니다. 언제까지 가능한지 회신 부탁드립니다.';
+      return formalLead(rel, target, pol) + subjT + ' 아직 확인되지 않고 있습니다. 언제까지 가능한지 회신 부탁드리겠습니다. 감사합니다.';
     }
     if (pol === 1) return greetPrefix(rel, target, pol) + subjT + ' 언제쯤 돼? 확인해서 알려 줘.';
     if (pol === 2) return greetPrefix(rel, target, pol) + subjT + ' 언제쯤 돼요? 확인해서 알려 주세요.';
     if (pol === 3) return greetPrefix(rel, target, pol) + ' ' + subjT + ' 진행 상황이 궁금해서요. 언제쯤 가능한지 알려 주세요.';
-    if (pol === 4) return greetPrefix(rel, target, pol) + ' ' + subjT + ' 진행 상황을 확인하고 싶습니다. 언제쯤 가능하신지 알려 주시면 감사하겠습니다.';
-    return greetPrefix(rel, target, pol) + ' ' + subjT + ' 진행 상황을 확인하고 싶습니다. 바쁘시겠지만 언제쯤 가능하신지 알려 주시면 감사하겠습니다.';
+    if (pol === 4) return formalLead(rel, target, pol) + subjT + ' 진행 상황을 확인하고 싶습니다. 언제쯤 가능하신지 알려 주시면 감사하겠습니다.';
+    return formalLead(rel, target, pol) + subjT + ' 진행 상황을 확인하고 싶습니다. 바쁘시겠지만 언제쯤 가능하신지 알려 주시면 감사하겠습니다. 감사합니다.';
   }
 
   function composeRefusal(rel, target, f, pol, tone) {
@@ -689,14 +759,14 @@
       if (pol === 1) return greetPrefix(rel, target, pol) + lead + subjT + ' 어려워. 양해해 줘.';
       if (pol === 2) return greetPrefix(rel, target, pol) + lead + subjT + ' 어려울 것 같아요. 양해 부탁해요.';
       if (pol === 3) return greetPrefix(rel, target, pol) + ' ' + lead + subjT + ' 진행이 어렵습니다. 양해 부탁드려요.';
-      if (pol === 4) return greetPrefix(rel, target, pol) + ' ' + lead + subjT + ' 제가 진행할 수 없습니다. 다른 담당자 배정을 부탁드립니다.';
-      return greetPrefix(rel, target, pol) + ' ' + lead + subjT + ' 제가 진행할 수 없습니다. 다른 담당자 배정을 부탁드리겠습니다.';
+      if (pol === 4) return formalLead(rel, target, pol) + lead + subjT + ' 제가 진행할 수 없습니다. 다른 담당자 배정을 부탁드립니다.';
+      return formalLead(rel, target, pol) + lead + subjT + ' 제가 진행할 수 없습니다. 다른 담당자 배정을 부탁드리겠습니다.';
     }
     if (pol === 1) return greetPrefix(rel, target, pol) + lead + subjT + ' 어려울 것 같아. 미안.';
     if (pol === 2) return greetPrefix(rel, target, pol) + lead + subjT + ' 어려울 것 같아요. 미안해요.';
     if (pol === 3) return greetPrefix(rel, target, pol) + ' ' + lead + subjT + ' 제가 진행하기 어려울 것 같아요. 양해 부탁드려요. 죄송해요.';
-    if (pol === 4) return greetPrefix(rel, target, pol) + ' ' + lead + subjT + ' 제가 맡아서 진행하기 어려울 것 같습니다. 양해 부탁드립니다. 죄송합니다.';
-    return greetPrefix(rel, target, pol) + ' ' + lead + subjT + ' 제가 맡아서 진행하기 어려울 것 같습니다. 번거로우시겠지만 다른 방안을 함께 논의드릴 수 있을까요? 양해 부탁드리겠습니다. 죄송합니다.';
+    if (pol === 4) return formalLead(rel, target, pol) + lead + subjT + ' 제가 맡아서 진행하기 어려울 것 같습니다. 양해 부탁드립니다. 죄송합니다.';
+    return formalLead(rel, target, pol) + lead + subjT + ' 제가 맡아서 진행하기 어려울 것 같습니다. 번거로우시겠지만 다른 방안을 함께 논의드릴 수 있을까요? 양해 부탁드리겠습니다. 송구합니다.';
   }
 
   function rewriteQuestion(cleaned, pol) {
@@ -795,6 +865,7 @@
     var q = rewriteQuestion(f.raw, pol);
     var voc = vocative(rel, target, pol);
     var needsDot = pol >= 4;
+    var askOnly = /^(질문|여쭤볼\s?게|물어볼\s?게|궁금한\s?게|드릴\s?말씀이)/.test(f.raw);
 
     if (tone === 'short') {
       var sp = shortPrefix(rel, target, pol);
@@ -805,8 +876,14 @@
       if (pol === 1) return greetPrefix(rel, target, pol) + q;
       if (pol === 2) return greetPrefix(rel, target, pol) + q + ' 빠른 답변 부탁해요.';
       if (pol === 3) return greetPrefix(rel, target, pol) + ' ' + q + ' 빠른 확인 부탁드려요.';
-      var fq = endDot(q);
-      return greetPrefix(rel, target, pol) + ' ' + fq + (/[?？]$/.test(fq) ? ' 빠른 확인 부탁드립니다.' : '');
+      if (pol === 4) return formalLead(rel, target, pol) + (askOnly ? '질문이 있어 연락드렸습니다. 답변 부탁드립니다.' : endDot(q) + ' 빠른 확인 부탁드립니다.');
+      return formalLead(rel, target, pol) + (askOnly ? '질문이 있어 연락드렸습니다. 답변 부탁드리겠습니다.' : endDot(q) + ' 빠른 확인 부탁드리겠습니다.');
+    }
+
+    if (askOnly && pol >= 3) {
+      if (pol === 3) return greetPrefix(rel, target, pol) + ' 질문이 있어서 연락드려요. 편하실 때 답변해 주시면 감사하겠습니다.';
+      if (pol === 4) return formalLead(rel, target, pol) + '질문이 있어 연락드렸습니다. 편하실 때 답변해 주시면 감사하겠습니다. 감사합니다.';
+      return formalLead(rel, target, pol) + '질문이 있어 연락드렸습니다. 바쁘신 와중에 편하실 때 답변해 주시면 감사하겠습니다.';
     }
 
     var needConfirm = /(문의드립니다|문의드려요|확인드립니다|확인드려요)$/.test(q);
@@ -822,20 +899,18 @@
     }
     if (pol === 4) {
       var q4 = endDot(q);
-      var out4 = greetPrefix(rel, target, pol) + ' ' + q4;
-      if (needConfirm) out4 += ' 확인 부탁드립니다.';
-      else if (!endsThanks && !/[?？]$/.test(q4)) out4 += ' 확인 부탁드립니다.';
-      return out4;
+      if (endsThanks) return formalLead(rel, target, pol) + q4 + ' 감사합니다.';
+      return formalLead(rel, target, pol) + q4 + ' 확인 부탁드립니다. 감사합니다.';
     }
     /* pol === 5 */
     var q5 = endDot(q);
-    if (endsThanks) return greetPrefix(rel, target, pol) + ' ' + q5;
-    if (needConfirm || /[?？]$/.test(q5)) return greetPrefix(rel, target, pol) + ' ' + q5 + ' 번거로우시겠지만 확인 부탁드리겠습니다.';
-    return greetPrefix(rel, target, pol) + ' ' + q5 + ' 확인 부탁드리겠습니다.';
+    if (endsThanks) return formalLead(rel, target, pol) + q5 + ' 감사합니다.';
+    return formalLead(rel, target, pol) + q5 + ' 번거로우시겠지만 확인 부탁드리겠습니다. 감사합니다.';
   }
 
   function composeThanks(rel, target, f, pol, tone) {
-    var r = f.raw.replace(/(정말|진짜|너무|많이)?\s*(감사합니다|감사해요|감사해|감사|고마워요|고마워|고맙습니다|고맙다|고마워용|덕분이에요|덕분입니다|덕분이야)[\s.!?]*$/g, '').trim();
+    var r = f.raw.replace(/(감사\s?(?:인사|메시지|문구|문자|편지|글|말)|고마운\s?마음|고마움\s?(?:인사|전하기|표시))/g, ' ').trim();
+    r = r.replace(/(정말|진짜|너무|많이)?\s*(감사합니다|감사해요|감사해|감사|고마워요|고마워|고맙습니다|고맙다|고마워용|덕분이에요|덕분입니다|덕분이야)[\s.!?]*$/g, '').trim();
     r = r.replace(/(줘서|줬어서|줬서)$/, '주셔서').replace(/(챙겨줘서|도와줘서|알려줘서|해줘서)$/, function (m) { return m.replace('줘서', '주셔서'); });
     if (pol <= 2) r = r.replace('주셔서', '줘서');
 
@@ -851,13 +926,326 @@
       if (pol === 1) return greetPrefix(rel, target, pol) + (r ? r + ' ' : '') + '정말 고마워.';
       if (pol === 2) return greetPrefix(rel, target, pol) + (r ? r + ' ' : '') + '정말 고마워요.';
       if (pol === 3) return greetPrefix(rel, target, pol) + ' ' + (r ? r + ' ' : '') + '정말 감사해요.';
-      return greetPrefix(rel, target, pol) + ' ' + (r ? r + ' ' : '') + '정말 감사드립니다.';
+      if (pol === 4) return formalOpen(rel, target, pol) + ' ' + (r ? r + ' ' : '') + '정말 감사드립니다. 많은 도움이 되었습니다.';
+      return formalOpen(rel, target, pol) + ' ' + (r ? r + ' ' : '') + '정말 감사드립니다. 큰 도움이 되었습니다.';
     }
     if (pol === 1) return greetPrefix(rel, target, pol) + (r ? r + ' ' : '') + '고마워!';
     if (pol === 2) return greetPrefix(rel, target, pol) + (r ? r + ' ' : '') + '고마워요.';
     if (pol === 3) return greetPrefix(rel, target, pol) + ' ' + (r ? r + ' ' : '도움 주셔서 ') + '감사해요. 많은 도움이 되었어요.';
-    if (pol === 4) return greetPrefix(rel, target, pol) + ' ' + (r ? r + ' ' : '도움 주셔서 ') + '감사합니다. 많은 도움이 되었습니다.';
-    return greetPrefix(rel, target, pol) + ' ' + (r ? r + ' ' : '도움 주셔서 ') + '진심으로 감사드립니다. 많은 도움이 되었습니다.';
+    if (pol === 4) return formalOpen(rel, target, pol) + ' ' + (r ? r + ' ' : '도움 주셔서 ') + '감사합니다. 많은 도움이 되었습니다.';
+    return formalOpen(rel, target, pol) + ' ' + (r ? r + ' ' : '도움 주셔서 ') + '진심으로 감사드립니다. 많은 도움이 되었습니다.';
+  }
+
+  /* ── 생일·명절·축하·안부·피드백·제출연장·추천서·면담·성적 ───────── */
+  function isElderRelation(rel, target) {
+    var t = String(target || '');
+    if (rel.key === 'professor' || rel.key === 'boss' || rel.key === 'client' || rel.key === 'senior') return true;
+    if (rel.key === 'family') return !/(형|누나|오빠|언니|동생)/.test(t);
+    if (rel.key === 'stranger') return /(어른|선생|교수|사장|부장|원장|주무관)/.test(t);
+    return false;
+  }
+
+  function composeBirthday(rel, target, f, pol, tone) {
+    var elder = /(생신|환갑|칠순|팔순|탄신)/.test(f.raw) || isElderRelation(rel, target);
+    var noun = elder ? '생신' : '생일';
+    var voc = vocative(rel, target, pol);
+    var intro = introFor(rel, pol);
+    var subject = (noun === '생신' && voc) ? voc + ' 생신' : noun;
+    var subjectEul = withSuffix(subject, '을', '를');
+
+    if (tone === 'short') {
+      var sp = shortPrefix(rel, target, pol);
+      if (pol === 1) return sp + noun + ' 축하해! 좋은 하루 보내.';
+      if (pol === 2) return sp + noun + ' 축하드려요! 좋은 하루 보내세요.';
+      if (pol === 3) return sp + noun + ' 축하드려요! 늘 건강하시고 좋은 일만 가득하시길 바라요.';
+      if (pol === 4) return sp + subjectEul + ' 축하드립니다. 늘 건강하시고 좋은 일만 가득하시길 바랍니다.';
+      return sp + subjectEul + ' 진심으로 축하드립니다. 늘 건강하시고 좋은 일만 가득하시길 바랍니다.';
+    }
+    if (pol === 1) return greetPrefix(rel, target, pol) + noun + ' 축하해! 좋은 하루 보내.';
+    if (pol === 2) return greetPrefix(rel, target, pol) + noun + ' 축하드려요! 늘 건강하시고 좋은 일만 가득하시길 바라요.';
+    if (pol === 3) return greetPrefix(rel, target, pol) + ' ' + noun + ' 축하드려요! 늘 건강하시고 좋은 일만 가득하시길 바라요.';
+
+    var open = openWithBlank(rel, target, pol);
+    if (pol === 4) return open + ' ' + subjectEul + ' 축하드립니다. 늘 건강하시고 좋은 일만 가득하시길 바랍니다.';
+    return open + ' ' + subjectEul + ' 진심으로 축하드립니다. 늘 건강하시고 좋은 일만 가득하시길 바랍니다.';
+  }
+
+  function composeSeason(rel, target, f, pol, tone) {
+    var r = f.raw;
+    var wishes, wish3, wish1;
+    if (/추석|한가위/.test(r)) {
+      wishes = '추석 명절을 맞아 인사드립니다. 가족과 함께 풍성하고 행복한 한가위 보내시길 바랍니다.';
+      wish3 = '추석 명절 잘 보내세요! 가족과 함께 행복한 한가위 보내시길 바라요.';
+      wish1 = '추석 잘 보내! 가족이랑 행복하게 보내.';
+    } else if (/설날|설\s?연휴|설\s?명절/.test(r)) {
+      wishes = '설 명절을 맞아 인사드립니다. 가족과 함께 따뜻하고 즐거운 명절 보내시길 바랍니다.';
+      wish3 = '설 명절 잘 보내세요! 가족과 함께 즐거운 명절 보내시길 바라요.';
+      wish1 = '설 잘 보내! 가족이랑 즐겁게 보내.';
+    } else if (/크리스마스|성탄/.test(r)) {
+      wishes = '크리스마스를 맞아 인사드립니다. 따뜻하고 행복한 성탄절 보내시길 바랍니다.';
+      wish3 = '메리 크리스마스! 따뜻하고 행복한 연말 보내세요.';
+      wish1 = '메리 크리스마스! 행복한 하루 보내.';
+    } else if (/연말|연시/.test(r)) {
+      wishes = '한 해를 마무리하며 인사드립니다. 남은 연말 따뜻하고 행복하게 보내시길 바랍니다.';
+      wish3 = '한 해 마무리 잘하시고 따뜻한 연말 보내세요!';
+      wish1 = '연말 잘 보내! 따뜻하게 마무리해.';
+    } else if (/명절/.test(r)) {
+      wishes = '명절을 맞아 인사드립니다. 가족과 함께 즐겁고 행복한 명절 보내시길 바랍니다.';
+      wish3 = '명절 잘 보내세요! 가족과 함께 행복하게 보내시길 바라요.';
+      wish1 = '명절 잘 보내! 가족이랑 행복하게 보내.';
+    } else {
+      wishes = '새해를 맞아 인사드립니다. 새해 복 많이 받으시고, 올 한 해 늘 건강하시고 하시는 일 모두 잘되시길 바랍니다.';
+      wish3 = '새해 복 많이 받으세요! 올 한 해 늘 건강하시고 하시는 일 모두 잘되시길 바라요.';
+      wish1 = '새해 복 많이 받아! 올 한 해 좋은 일만 가득하길 바라.';
+    }
+    if (tone === 'short') {
+      var sp = shortPrefix(rel, target, pol);
+      return sp + (pol >= 4 ? wishes : wish3);
+    }
+    if (pol === 1) return greetPrefix(rel, target, pol) + wish1;
+    if (pol === 2) return greetPrefix(rel, target, pol) + wish3;
+    if (pol === 3) return greetPrefix(rel, target, pol) + ' ' + wish3;
+    return openWithBlank(rel, target, pol) + ' ' + wishes + ' 감사합니다.';
+  }
+
+  function composeComfort(rel, target, f, pol, tone) {
+    var r = f.raw;
+    var sick = /(아프|아픈|병원|입원|수술|쾌유|쾌차|몸조리|감기|독감|컨디션|편찮)/.test(r);
+    var hello = /(안부|잘\s?지내|잘\s?지냈|오랜만|근황)/.test(r);
+    if (sick) {
+      if (tone === 'short') {
+        var spS = shortPrefix(rel, target, pol);
+        if (pol === 1) return spS + '많이 아프대? 빨리 나아.';
+        if (pol === 2) return spS + '몸이 안 좋으시다면서요? 빨리 나으세요.';
+        if (pol === 3) return spS + '몸이 편찮으시다는 소식에 안부 여쭐게요. 빨리 나으세요.';
+        if (pol === 4) return spS + '몸이 편찮으시다는 소식에 안부 여쭙습니다. 부디 빠른 쾌유를 빌겠습니다.';
+        return spS + '몸이 편찮으시다는 소식에 안부를 여쭙습니다. 부디 빠른 쾌유를 빌겠습니다.';
+      }
+      if (pol === 1) return greetPrefix(rel, target, pol) + '많이 아프대? 빨리 나아. 몸조리 잘해.';
+      if (pol === 2) return greetPrefix(rel, target, pol) + '몸이 안 좋으시다면서요? 빨리 나으세요. 몸조리 잘하세요.';
+      if (pol === 3) return greetPrefix(rel, target, pol) + ' 몸이 편찮으시다는 소식 듣고 안부 여쭈러 연락드려요. 부디 빨리 나으시길 바라요. 몸조리 잘하세요.';
+      if (pol === 4) return openWithBlank(rel, target, pol) + ' 몸이 편찮으시다는 소식에 안부를 여쭙고자 연락드렸습니다. 부디 빠른 쾌유를 빌며, 하루빨리 건강을 회복하시길 바랍니다.';
+      return openWithBlank(rel, target, pol) + ' 몸이 편찮으시다는 소식에 안부를 여쭙고자 연락드렸습니다. 부디 빠른 쾌유를 빌며, 하루빨리 건강을 회복하시길 바랍니다. 바쁘신 와중에 폐를 끼쳐 송구합니다.';
+    }
+    if (hello) {
+      if (tone === 'short') {
+        var spH = shortPrefix(rel, target, pol);
+        if (pol <= 2) return spH + '오랜만이야, 잘 지내?';
+        return spH + '오랜만에 안부 여쭙습니다. 그동안 잘 지내셨는지 궁금합니다.';
+      }
+      if (pol === 1) return greetPrefix(rel, target, pol) + '오랜만이야, 잘 지내? 요즘 어떻게 지내?';
+      if (pol === 2) return greetPrefix(rel, target, pol) + '오랜만이에요. 그동안 잘 지내셨어요?';
+      if (pol === 3) return greetPrefix(rel, target, pol) + ' 오랜만에 안부 전해 드려요. 그동안 잘 지내셨어요? 날씨가 추운데 건강 잘 챙기세요.';
+      if (pol === 4) return openWithBlank(rel, target, pol) + ' 그동안 별일 없이 잘 지내셨는지 안부를 여쭙고자 연락드렸습니다. 편하실 때 답장 주시면 감사하겠습니다.';
+      return openWithBlank(rel, target, pol) + ' 오랜만에 안부를 여쭙고자 연락드렸습니다. 그동안 어떻게 지내셨는지 궁금합니다. 날씨가 쌀쌀한데 건강 유의하시길 바랍니다. 답장 주시면 감사하겠습니다.';
+    }
+    /* 위로·응원 */
+    if (/(위로|힘내|기운\s?내|토닥)/.test(r)) {
+      if (tone === 'short') {
+        var spC = shortPrefix(rel, target, pol);
+        return spC + '힘든 시기를 보내고 계신다니 마음이 무겁습니다. 힘내시길 바랍니다.';
+      }
+      if (pol === 1) return greetPrefix(rel, target, pol) + '힘내! 힘든 시기 잘 이겨낼 수 있어. 기운 내.';
+      if (pol === 2) return greetPrefix(rel, target, pol) + '힘들었겠어요. 힘내세요, 제가 응원할게요.';
+      if (pol === 3) return greetPrefix(rel, target, pol) + ' 힘든 시기를 보내고 계신다니 마음이 무거워요. 부디 힘내시길 바라요.';
+      if (pol === 4) return openWithBlank(rel, target, pol) + ' 힘든 시기를 보내고 계신다니 마음이 무겁습니다. 부디 힘내시길 바라며, 늘 응원하겠습니다.';
+      return openWithBlank(rel, target, pol) + ' 힘든 시기를 보내고 계신다니 마음이 무겁습니다. 부디 힘내시길 바라며, 늘 곁에서 응원하겠습니다. 좋은 일이 생기시길 진심으로 바랍니다.';
+    }
+    /* 건강·환절기 안내 */
+    if (tone === 'short') {
+      var spG = shortPrefix(rel, target, pol);
+      if (pol === 1) return spG + '요즘 날씨 많이 변하니까 감기 조심해.';
+      if (pol === 2) return spG + '환절기라 날씨가 많이 변해요. 감기 조심하세요.';
+      if (pol === 3) return spG + '환절기라 날씨가 많이 변해요. 감기 조심하세요.';
+      return spG + '환절기라 날씨가 많이 변합니다. 건강 유의하시길 바랍니다.';
+    }
+    if (pol === 1) return greetPrefix(rel, target, pol) + '요즘 날씨 많이 변하니까 감기 조심하고 건강 챙겨.';
+    if (pol === 2) return greetPrefix(rel, target, pol) + '환절기라 날씨가 많이 변해요. 감기 조심하시고 건강 챙기세요.';
+    if (pol === 3) return greetPrefix(rel, target, pol) + ' 환절기라 날씨가 많이 변해요. 감기 조심하시고 건강 챙기세요.';
+    return openWithBlank(rel, target, pol) + ' 환절기라 날씨가 많이 변합니다. 늘 건강 유의하시길 바랍니다. 감사합니다.';
+  }
+
+  function congratsInfo(raw) {
+    var map = [
+      [/합격/, '합격'], [/승진|진급/, '승진'], [/결혼|장가|시집/, '결혼'], [/출산|득남|득녀/, '출산'],
+      [/취업|취뽀|붙었/, '취업'], [/개업/, '개업'], [/수상/, '수상'], [/입학/, '입학'],
+      [/졸업/, '졸업'], [/건승/, '건승']
+    ];
+    for (var i = 0; i < map.length; i++) if (map[i][0].test(raw)) return map[i][1];
+    return '축하';
+  }
+
+  function composeCongrats(rel, target, f, pol, tone) {
+    var subj = congratsInfo(f.raw);
+    var subjEul = withSuffix(subj, '을', '를');
+    var special1 = subj === '결혼' ? '결혼을 축하해! 행복하게 잘 살아.'
+      : subj === '출산' ? '출산을 축하해! 건강하게 잘 자라길 바라.'
+      : subj === '취업' ? '취업을 축하해! 진짜 고생 많았어.' : '';
+    var special3 = subj === '결혼' ? '결혼을 정말 축하드려요! 두 분 오래오래 행복하세요.'
+      : subj === '출산' ? '출산을 정말 축하드려요! 건강하게 잘 자라길 바라요.'
+      : subj === '취업' ? '취업을 정말 축하드려요! 그동안 고생 많으셨어요.' : '';
+    var special4 = subj === '결혼' ? '결혼을 진심으로 축하드립니다. 두 분 오래오래 행복하시길 바랍니다.'
+      : subj === '출산' ? '출산을 진심으로 축하드립니다. 아기가 건강하게 자라길 바랍니다.' : '';
+    var body4 = subj === '축하'
+      ? '좋은 일이 있으셨다니 진심으로 축하드립니다. 앞으로도 좋은 일만 가득하시길 바랍니다.'
+      : (special4 || (subjEul + ' 진심으로 축하드립니다. 그동안의 노력이 좋은 결실을 맺은 것 같아 저도 기쁩니다. 앞으로도 좋은 일만 가득하시길 바랍니다.'));
+    var body3 = subj === '축하'
+      ? '좋은 일이 있으셨다니 정말 축하드려요! 앞으로도 좋은 일만 가득하시길 바라요.'
+      : (special3 || (subjEul + ' 정말 축하드려요! 그동안 고생 많으셨어요.'));
+    var body2 = subj === '축하' ? '정말 축하드려요! 좋은 일만 가득하시길 바라요.' : subjEul + ' 축하드려요! 정말 잘됐어요.';
+    var body1 = subj === '축하' ? '축하해! 좋은 일만 가득하길 바라.' : (special1 || (subjEul + ' 축하해! 진짜 고생 많았어.'));
+
+    if (tone === 'short') {
+      var sp = shortPrefix(rel, target, pol);
+      if (pol === 1) return sp + body1;
+      if (pol === 2) return sp + body2;
+      if (pol === 3) return sp + body3;
+      return sp + body4;
+    }
+    if (pol === 1) return greetPrefix(rel, target, pol) + body1;
+    if (pol === 2) return greetPrefix(rel, target, pol) + body2;
+    if (pol === 3) return greetPrefix(rel, target, pol) + ' ' + body3;
+    return openWithBlank(rel, target, pol) + ' ' + body4;
+  }
+
+  function composeFeedback(rel, target, f, pol, tone) {
+    var doc = docOf(f.raw, '발표');
+    var docWa = waGwa(doc);
+    var isProf = rel.key === 'professor';
+    var ask4 = isProf
+      ? '이번 ' + docWa + ' 관련해 부족한 부분이나 보완할 점이 있는지 여쭙고 싶어 연락드렸습니다.'
+      : '이번 ' + docWa + ' 관련해 검토하실 부분이나 보완할 점이 있는지 여쭙고 싶어 연락드렸습니다.';
+    var ask5 = isProf
+      ? '이번 ' + docWa + ' 관련해 부족한 부분이나 보완할 점이 있을지 여쭙고 싶어 연락드렸습니다.'
+      : '이번 ' + docWa + ' 관련해 검토하실 부분이나 보완할 점이 있을지 여쭙고 싶어 연락드렸습니다.';
+
+    if (tone === 'short') {
+      var sp = shortPrefix(rel, target, pol);
+      if (pol === 1) return sp + '이번 ' + doc + ' 피드백 좀 해 줘. 부족한 부분 알려 줘.';
+      if (pol === 2) return sp + '이번 ' + doc + ' 피드백 받을 수 있을까요? 부족한 부분 알려 주시면 감사하겠습니다.';
+      if (pol === 3) return sp + '이번 ' + doc + ' 피드백을 받을 수 있을까요? 부족한 부분 알려 주세요.';
+      if (pol === 4) return sp + '이번 ' + docWa + ' 관련해 부족한 부분이나 보완할 점이 있는지 여쭙고 싶습니다. 검토 부탁드립니다.';
+      return sp + '이번 ' + docWa + ' 관련해 부족한 부분이나 보완할 점이 있을지 여쭙고 싶습니다. 검토 부탁드리겠습니다.';
+    }
+    if (tone === 'firm') {
+      if (pol === 1) return greetPrefix(rel, target, pol) + '이번 ' + doc + ' 피드백 좀 해 줘. 부족한 부분이 있으면 알려 줘.';
+      if (pol === 2) return greetPrefix(rel, target, pol) + '이번 ' + doc + ' 피드백 부탁해요. 부족한 부분이 있으면 알려 주세요.';
+      if (pol === 3) return greetPrefix(rel, target, pol) + ' 이번 ' + doc + ' 피드백 부탁드려요. 부족한 부분이 있으면 알려 주세요.';
+      if (pol === 4) return formalLead(rel, target, pol) + ask4 + ' 편하실 때 확인해 주시면 감사하겠습니다.';
+      return formalLead(rel, target, pol) + ask5 + ' 편하실 때 확인해 주시면 감사하겠습니다.';
+    }
+    if (pol === 1) return greetPrefix(rel, target, pol) + '이번 ' + doc + ' 피드백 좀 해 줘. 부족한 부분 알려 줘.';
+    if (pol === 2) return greetPrefix(rel, target, pol) + '이번 ' + doc + ' 피드백 받을 수 있을까요? 부족한 부분 알려 주시면 감사하겠습니다.';
+    if (pol === 3) return greetPrefix(rel, target, pol) + ' 이번 ' + docWa + ' 관련해 부족한 부분이나 보완할 점이 있는지 여쭤보고 싶어요. 편하실 때 피드백 부탁드려요.';
+    if (pol === 4) return formalLead(rel, target, pol) + ask4 + ' 검토 후 의견 부탁드립니다. 감사합니다.';
+    return formalLead(rel, target, pol) + ask5 + ' 바쁘신 와중에도 편하실 때 피드백 부탁드립니다. 감사합니다.';
+  }
+
+  function composeSubmission(rel, target, f, pol, tone) {
+    var doc = docOf(f.raw, '과제');
+    var explicitReason = /(몸|아프|아픈|병원|진료|집안|가족|급한|사정|일이\s?생|업무|야근|바빠|일정이|교통|막혀|지하철|버스|택시|늦잠|알람|날씨)/.test(f.raw);
+    var reason = reasonForLevel(explicitReason ? f.reason : '', pol) || (pol <= 2 ? '사정이 생겨서' : '부득이한 사정이 생겨');
+
+    if (tone === 'short') {
+      var sp = shortPrefix(rel, target, pol);
+      if (pol === 1) return sp + '이번 ' + doc + ' 좀 늦게 내도 돼? 양해해 줘.';
+      if (pol === 2) return sp + '이번 ' + doc + ' 조금 늦게 내도 될까요? 양해 부탁해요.';
+      if (pol === 3) return sp + '이번 ' + doc + ' 제출 기한을 조금 연장할 수 있을까요?';
+      if (pol === 4) return sp + '이번 ' + doc + ' 제출 기한을 조금 연장할 수 있을지 문의드립니다.';
+      return sp + '이번 ' + doc + ' 제출 기한을 조금 연장할 수 있을지 여쭙습니다.';
+    }
+    if (tone === 'firm') {
+      if (pol === 1) return greetPrefix(rel, target, pol) + '이번 ' + doc + ' 좀 늦게 내야 할 것 같아. 양해해 줘.';
+      if (pol === 2) return greetPrefix(rel, target, pol) + '이번 ' + doc + ' 조금 늦게 내야 할 것 같아요. 양해 부탁해요.';
+      if (pol === 3) return greetPrefix(rel, target, pol) + ' 이번 ' + doc + ' 제출 기한을 조금 연장해 주실 수 있을지 확인 부탁드려요.';
+      if (pol === 4) return formalLead(rel, target, pol) + '이번 ' + doc + ' 제출 기한을 조금 연장해 주실 수 있는지 확인 부탁드립니다.';
+      return formalLead(rel, target, pol) + '이번 ' + doc + ' 제출 기한을 조금 연장해 주실 수 있는지 확인 부탁드리겠습니다.';
+    }
+    if (pol === 1) return greetPrefix(rel, target, pol) + '이번 ' + doc + ' 좀 늦게 내도 돼? ' + reason + ' 좀 늦어질 것 같아. 양해해 줘.';
+    if (pol === 2) return greetPrefix(rel, target, pol) + '이번 ' + doc + ' 조금 늦게 내도 될까요? ' + reason + ' 제출이 조금 늦어질 것 같아요. 양해 부탁해요.';
+    if (pol === 3) return greetPrefix(rel, target, pol) + ' 이번 ' + doc + ' 제출 기한을 조금 연장할 수 있을까요? ' + reason + ' 제출이 조금 늦어질 것 같아요. 양해 부탁드려요.';
+    if (pol === 4) return formalLead(rel, target, pol) + '이번 ' + doc + ' 제출 기한을 조금 연장할 수 있을지 문의드립니다. ' + reason + ' 제출이 다소 늦어질 것 같습니다. 양해 부탁드립니다. 감사합니다.';
+    return formalLead(rel, target, pol) + '이번 ' + doc + ' 제출 기한을 조금 연장할 수 있을지 여쭙고 싶어 연락드렸습니다. ' + reason + ' 제출이 다소 늦어질 것 같습니다. 바쁘신 와중에도 너그럽게 양해해 주시면 감사하겠습니다.';
+  }
+
+  function composeRecommendation(rel, target, f, pol, tone) {
+    var m = f.raw.match(/(대학원|장학금|유학|인턴|취업|회사|원서|지원)/);
+    var p = m ? m[1] : '[지원처]';
+    var who = rel.key === 'professor' ? '교수님' : '';
+    var refName = who ? '교수님 추천서' : '추천서';
+
+    if (tone === 'short') {
+      var sp = shortPrefix(rel, target, pol);
+      if (pol === 1) return sp + p + ' 지원에 ' + refName + ' 좀 써 줘. 필요 서류 알려 줘.';
+      if (pol === 2) return sp + p + ' 지원에 ' + refName + '가 필요한데 써 주실 수 있을까요?';
+      if (pol === 3) return sp + p + ' 지원에 ' + refName + '가 필요해서 연락드려요. 써 주실 수 있을까요?';
+      if (pol === 4) return sp + p + ' 지원을 위해 ' + refName + '를 부탁드리고 싶습니다. 가능하실까요?';
+      return sp + p + ' 지원을 위해 ' + refName + '를 부탁드리고 싶습니다. 가능하실지 여쭙겠습니다.';
+    }
+    if (tone === 'firm') {
+      if (pol === 1) return greetPrefix(rel, target, pol) + p + ' 지원에 ' + refName + ' 좀 써 줘. 필요 서류 알려 줘.';
+      if (pol === 2) return greetPrefix(rel, target, pol) + p + ' 지원에 ' + refName + ' 부탁해요. 가능한 일정 알려 주세요.';
+      if (pol === 3) return greetPrefix(rel, target, pol) + ' ' + p + ' 지원을 위해 ' + refName + '를 부탁드리고 싶어요. 가능하실지 확인 부탁드려요.';
+      if (pol === 4) return formalLead(rel, target, pol) + p + ' 지원을 위해 ' + refName + ' 작성이 가능하신지 확인 부탁드립니다.';
+      return formalLead(rel, target, pol) + p + ' 지원을 위해 ' + refName + ' 작성이 가능하신지 확인 부탁드리겠습니다.';
+    }
+    if (pol === 1) return greetPrefix(rel, target, pol) + p + ' 지원에 ' + refName + ' 좀 써 줘. 필요 서류 알려 줘.';
+    if (pol === 2) return greetPrefix(rel, target, pol) + p + ' 지원에 ' + refName + '가 필요한데, 써 주실 수 있을까요? 필요 서류 알려 주시면 준비할게요.';
+    if (pol === 3) return greetPrefix(rel, target, pol) + ' ' + p + ' 지원에 ' + refName + '가 필요해서 연락드려요. 혹시 추천서를 써 주실 수 있을까요? 필요 서류 알려 주시면 준비하겠습니다.';
+    if (pol === 4) return formalLead(rel, target, pol) + p + ' 지원을 위해 ' + refName + '를 부탁드리고 싶어 연락드렸습니다. 필요한 서류와 일정을 안내해 주시면 감사하겠습니다. 감사합니다.';
+    return formalLead(rel, target, pol) + p + ' 지원을 위해 ' + refName + '를 부탁드리고 싶어 연락드렸습니다. 일정과 필요 서류를 안내해 주시면 감사하겠습니다. 바쁘신 와중에 번거롭게 해 드려 송구합니다. 감사합니다.';
+  }
+
+  function composeMeeting(rel, target, f, pol, tone) {
+    var kind = /상담/.test(f.raw) ? (/성적/.test(f.raw) ? '성적 관련 상담' : '상담') : '면담';
+    var whenPhrase = f.when ? f.when + ' ' : '';
+
+    if (tone === 'short') {
+      var sp = shortPrefix(rel, target, pol);
+      if (pol === 1) return sp + kind + ' 좀 잡을 수 있어? 편한 때 알려 줘.';
+      if (pol === 2) return sp + kind + ' 시간 잡을 수 있을까요? 편하신 때 알려 주세요.';
+      if (pol === 3) return sp + kind + ' 시간을 잡을 수 있을까요? 편하신 날짜와 시간 알려 주세요.';
+      if (pol === 4) return sp + kind + ' 시간을 잡을 수 있을지 여쭙습니다. 편하신 시간을 알려 주십시오.';
+      return sp + kind + ' 시간을 잡을 수 있을지 여쭙습니다. 편하신 시간을 알려 주시면 감사하겠습니다.';
+    }
+    if (tone === 'firm') {
+      if (pol === 1) return greetPrefix(rel, target, pol) + kind + ' 좀 잡을 수 있어? 편한 때 알려 줘.';
+      if (pol === 2) return greetPrefix(rel, target, pol) + kind + ' 시간 잡을 수 있을까요? 편하신 때 알려 주세요.';
+      if (pol === 3) return greetPrefix(rel, target, pol) + ' ' + whenPhrase + kind + ' 시간을 잡고 싶습니다. 편하신 날짜와 시간을 알려 주세요.';
+      if (pol === 4) return formalLead(rel, target, pol) + whenPhrase + kind + ' 일정을 잡을 수 있을지 확인 부탁드립니다. 편하신 시간을 알려 주시면 맞춰 방문하겠습니다.';
+      return formalLead(rel, target, pol) + whenPhrase + kind + ' 일정을 잡을 수 있을지 확인 부탁드리겠습니다. 편하신 시간을 알려 주시면 맞춰 방문하겠습니다.';
+    }
+    if (pol === 1) return greetPrefix(rel, target, pol) + whenPhrase + kind + ' 좀 잡을 수 있어? 편한 때 알려 줘.';
+    if (pol === 2) return greetPrefix(rel, target, pol) + whenPhrase + kind + ' 시간 잡을 수 있을까요? 편하신 때 알려 주세요.';
+    if (pol === 3) return greetPrefix(rel, target, pol) + ' ' + whenPhrase + kind + ' 시간을 잡을 수 있을까요? 편하신 날짜와 시간 알려 주시면 맞춰서 방문하겠습니다.';
+    if (pol === 4) return formalLead(rel, target, pol) + whenPhrase + kind + ' 일정을 잡을 수 있을지 여쭙고 싶어 연락드렸습니다. 편하신 날짜와 시간을 알려 주시면 맞춰 방문하겠습니다. 감사합니다.';
+    return formalLead(rel, target, pol) + whenPhrase + kind + ' 일정을 잡을 수 있을지 여쭙고 싶어 연락드렸습니다. 편하신 날짜와 시간을 알려 주시면 맞춰 방문하겠습니다. 바쁘신 와중에 번거롭게 해 드려 송구합니다. 감사합니다.';
+  }
+
+  function composeGrade(rel, target, f, pol, tone) {
+    var word = /출석/.test(f.raw) ? '출석' : (/점수/.test(f.raw) ? '점수' : '성적');
+    var wordGwa = waGwa(word);
+
+    if (tone === 'short') {
+      var sp = shortPrefix(rel, target, pol);
+      if (pol === 1) return sp + '[과목명] ' + word + ' 좀 확인해 줘.';
+      if (pol === 2) return sp + '[과목명] ' + word + ' 관련해서 확인하고 싶은 게 있어요.';
+      if (pol === 3) return sp + '[과목명] ' + word + ' 관련해서 확인하고 싶은 게 있어요.';
+      if (pol === 4) return sp + '[과목명] ' + word + ' 관련해 확인할 부분이 있어 문의드립니다.';
+      return sp + '[과목명] ' + word + ' 관련해 확인할 부분이 있어 여쭙고 싶습니다.';
+    }
+    if (tone === 'firm') {
+      if (pol === 1) return greetPrefix(rel, target, pol) + '[과목명] ' + word + ' 좀 확인해 줘. 내역 알려 줘.';
+      if (pol === 2) return greetPrefix(rel, target, pol) + '[과목명] ' + word + ' 관련해서 확인 부탁해요. 내역 알려 주세요.';
+      if (pol === 3) return greetPrefix(rel, target, pol) + ' [과목명] ' + word + ' 관련해 확인 부탁드려요. 산출 내역을 알려 주세요.';
+      if (pol === 4) return formalLead(rel, target, pol) + '[과목명] ' + wordGwa + ' 관련해 확인 부탁드립니다. 산출 내역을 알려 주시면 감사하겠습니다.';
+      return formalLead(rel, target, pol) + '[과목명] ' + wordGwa + ' 관련해 확인 부탁드리겠습니다. 산출 내역을 알려 주시면 감사하겠습니다.';
+    }
+    if (pol === 1) return greetPrefix(rel, target, pol) + '[과목명] ' + word + ' 좀 확인해 줘. 내역 알려 줘.';
+    if (pol === 2) return greetPrefix(rel, target, pol) + '[과목명] ' + word + ' 관련해서 확인하고 싶은 게 있어요. 확인해 주실 수 있을까요?';
+    if (pol === 3) return greetPrefix(rel, target, pol) + ' [과목명] ' + wordGwa + ' 관련해서 확인하고 싶은 부분이 있어요. 산출 내역을 확인해 주실 수 있을까요?';
+    if (pol === 4) return formalLead(rel, target, pol) + '[과목명] ' + wordGwa + ' 관련해 확인드릴 부분이 있어 연락드렸습니다. 산출 내역이나 채점 기준을 확인해 주시면 감사하겠습니다. 감사합니다.';
+    return formalLead(rel, target, pol) + '[과목명] ' + wordGwa + ' 관련해 확인드릴 부분이 있어 연락드렸습니다. 산출 내역이나 채점 기준을 확인해 주시면 감사하겠습니다. 바쁘신 와중에 번거롭게 하여 송구합니다. 감사합니다.';
   }
 
   function composeGeneral(rel, target, f, pol, tone) {
@@ -876,12 +1264,9 @@
 
     if (pol >= 4) {
       core = toFormal(core);
-      var g4 = greetPrefix(rel, target, pol);
+      var g4 = formalOpen(rel, target, pol);
       var out4 = (g4 ? g4 + ' ' : '') + core;
       if (!/[.!?？]$/.test(out4)) out4 += '.';
-      if (pol === 5 && /(습니다|입니다)$/.test(core)) {
-        out4 = (g4 ? g4 + ' ' : '') + core + (/[.?!]$/.test(core) ? '' : '.');
-      }
       return out4;
     }
     if (pol === 2 || pol === 3) {
@@ -938,17 +1323,27 @@
     }
 
     var result;
+    var tArg = tone === 'polite' ? 'default' : tone;
     switch (intent) {
-      case 'absence':   result = composeAbsence(rel, target, facts, pol, tone === 'polite' ? 'default' : tone); break;
-      case 'lateness':  result = composeLateness(rel, target, facts, pol, tone === 'polite' ? 'default' : tone); break;
-      case 'postpone':  result = composePostpone(rel, target, facts, pol, tone === 'polite' ? 'default' : tone); break;
-      case 'complaint': result = composeComplaint(rel, target, facts, pol, tone === 'polite' ? 'default' : tone); break;
-      case 'reminder':  result = composeReminder(rel, target, facts, pol, tone === 'polite' ? 'default' : tone); break;
-      case 'refusal':   result = composeRefusal(rel, target, facts, pol, tone === 'polite' ? 'default' : tone); break;
-      case 'inquiry':   result = composeInquiry(rel, target, facts, pol, tone === 'polite' ? 'default' : tone); break;
-      case 'thanks':    result = composeThanks(rel, target, facts, pol, tone === 'polite' ? 'default' : tone); break;
-      case 'apology':   result = composeApology(rel, target, facts, pol, tone === 'polite' ? 'default' : tone); break;
-      default:          result = composeGeneral(rel, target, facts, pol, tone === 'polite' ? 'default' : tone); break;
+      case 'absence':        result = composeAbsence(rel, target, facts, pol, tArg); break;
+      case 'lateness':       result = composeLateness(rel, target, facts, pol, tArg); break;
+      case 'postpone':       result = composePostpone(rel, target, facts, pol, tArg); break;
+      case 'complaint':      result = composeComplaint(rel, target, facts, pol, tArg); break;
+      case 'reminder':       result = composeReminder(rel, target, facts, pol, tArg); break;
+      case 'refusal':        result = composeRefusal(rel, target, facts, pol, tArg); break;
+      case 'inquiry':        result = composeInquiry(rel, target, facts, pol, tArg); break;
+      case 'thanks':         result = composeThanks(rel, target, facts, pol, tArg); break;
+      case 'apology':        result = composeApology(rel, target, facts, pol, tArg); break;
+      case 'birthday':       result = composeBirthday(rel, target, facts, pol, tArg); break;
+      case 'season':         result = composeSeason(rel, target, facts, pol, tArg); break;
+      case 'congrats':       result = composeCongrats(rel, target, facts, pol, tArg); break;
+      case 'comfort':        result = composeComfort(rel, target, facts, pol, tArg); break;
+      case 'feedback':       result = composeFeedback(rel, target, facts, pol, tArg); break;
+      case 'submission':     result = composeSubmission(rel, target, facts, pol, tArg); break;
+      case 'recommendation': result = composeRecommendation(rel, target, facts, pol, tArg); break;
+      case 'meeting':        result = composeMeeting(rel, target, facts, pol, tArg); break;
+      case 'grade':          result = composeGrade(rel, target, facts, pol, tArg); break;
+      default:               result = composeGeneral(rel, target, facts, pol, tArg); break;
     }
 
     result = finalPolish(result);
