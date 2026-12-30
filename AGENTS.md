@@ -99,7 +99,9 @@
 
 ## 배포 상태 · 남은 연결 (2026-12-28 기준)
 
-- **Vercel 프로젝트 `persona` 생성 완료** (GitHub `choiyongho-git/persona` `main` 연결 → push 시 자동 배포). Hobby 플랜, 환경변수 없음.
+- **Vercel 프로젝트 `persona` 생성 완료** (GitHub `choiyongho-git/persona` `main` 연결 → push 시 자동 배포). Hobby 플랜.
+- **2026-12-30: Vercel 환경변수 `GEMINI_API_KEY` 등록(Production·Preview, Secret) → LLM 변환 활성.** `GET /api/convert` 가 `{configured:true, provider:"gemini", model:"gemini-3.1-flash-lite"}` 로 응답하고, `POST` 는 `engine:"llm"`, `provider:"gemini"` 로 답한다. 키 값은 Vercel 환경변수와 vault(이름 `GEMINI_API_KEY`, `vercel.com` 한정)에만 있다.
+- Gemini 기본 모델은 `gemini-3.1-flash-lite` (구 기본값 `gemini-2.5-flash` 는 신규 키에 404 "no longer available to new users" 로 막힘, `gemini-3.5-flash-lite` 는 간헐적으로 8초 초과).
 - **실제 라이브 URL**: https://persona-blond-eta.vercel.app (Production, HTTP 200, `/api/convert` GET/POST 동작).
 - Vercel Domains에 `persona.choiyongho.kr` 를 **추가만 해 둔 상태** (`Invalid Configuration` · DNS 미설정).
 - **가비아 DNS 레코드는 용호님 확인 전까지 추가하지 않는다.** 확인되면 아래 1줄을 추가하고 Vercel Domains에서 `Refresh status`:

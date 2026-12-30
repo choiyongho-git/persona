@@ -110,8 +110,8 @@ test('Gemini 호출 성공: URL·systemInstruction·parts 파싱', async () => {
   assert.equal(out.ok, true);
   assert.equal(out.text, '제미나이 답변');
   assert.equal(out.provider, 'gemini');
-  assert.equal(out.model, 'gemini-3.5-flash-lite');
-  assert.match(seen.url, /models\/gemini-3\.5-flash-lite:generateContent\?key=g-test-key/);
+  assert.equal(out.model, 'gemini-3.1-flash-lite');
+  assert.match(seen.url, /models\/gemini-3\.1-flash-lite:generateContent\?key=g-test-key/);
   const body = JSON.parse(seen.init.body);
   assert.equal(body.systemInstruction.parts[0].text, '시스템');
   assert.equal(body.contents[0].role, 'user');

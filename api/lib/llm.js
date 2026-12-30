@@ -27,7 +27,7 @@ var AUTO_ORDER = ['gemini', 'openai', 'anthropic', 'custom'];
 
 var DEFAULT_MODELS = {
   openai: 'gpt-4o-mini',
-  gemini: 'gemini-3.5-flash-lite',
+  gemini: 'gemini-3.1-flash-lite',
   anthropic: 'claude-3-5-haiku-latest',
   custom: 'gpt-4o-mini'
 };

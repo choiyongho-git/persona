@@ -91,5 +91,6 @@ POST /api/convert
 ## 배포 메모
 
 - Vercel 프로젝트 `persona` 가 저장소 `choiyongho-git/persona` 의 `main` 에 연결되어 있어 push 시 자동 배포됩니다(`vercel.json` 설정대로 `api/convert.js` maxDuration 10s + 정적 파일).
+- Vercel 환경변수 `GEMINI_API_KEY`(Production·Preview) 가 등록돼 있어 `/api/convert` 가 Gemini(`gemini-3.1-flash-lite`)로 변환합니다(2026-12-30).
 - **가비아 DNS `persona.choiyongho.kr` 레코드(`CNAME persona → 85dbf5a0a6aa3f61.vercel-dns-017.com.`, TTL 600)는 아직 추가하지 않았습니다 — 용호님 확인 후 추가.**
 - 인수인계 상세는 `AGENTS.md`, 짧은 규칙은 `CLAUDE.md` 를 참고하세요.

@@ -146,10 +146,10 @@ test('POST /api/convert — Gemini 키 우선순위와 호출 형식', async () 
   };
   const r = await call('POST', { target: '집주인', message: '보일러 또 고장났는데 언제 고쳐줘요', tone: 'firm' });
   assert.equal(r.json.provider, 'gemini');
-  assert.equal(r.json.model, 'gemini-3.5-flash-lite');
+  assert.equal(r.json.model, 'gemini-3.1-flash-lite');
   assert.equal(r.json.fallback, false);
   assert.equal(r.json.politeness, 3);
-  assert.match(seen.url, /generativelanguage\.googleapis\.com\/v1beta\/models\/gemini-3\.5-flash-lite:generateContent/);
+  assert.match(seen.url, /generativelanguage\.googleapis\.com\/v1beta\/models\/gemini-3\.1-flash-lite:generateContent/);
   assert.equal(seen.url.includes('g-secret-key'), true); /* 키는 URL 로만 전달(서버→구글), 응답엔 없음 */
   assert.equal(JSON.stringify(r.json).includes('g-secret-key'), false);
 });
