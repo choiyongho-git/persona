@@ -216,6 +216,64 @@ test('POST /api/convert — 키 없이도 교수님 발표 피드백·생일축�
   assert.match(bday.json.result, /생신을 축하드립니다/);
 });
 
+test('POST /api/convert — Gemini 1차 타임아웃 후 2차 성공이면 engine:"llm" 반환', async () => {
+  process.env.GEMINI_API_KEY = 'g-secret-key';
+  process.env.AI_TIMEOUT_MS = '200'; /* 시도당 100ms */
+  let called = 0;
+  global.fetch = () => {
+    called++;
+    if (called === 1) return new Promise(() => { /* never resolves → 타임아웃 */ });
+    return Promise.resolve({ ok: true, status: 200, async json() { return { candidates: [{ content: { parts: [{ text: '안녕하십니까, 교수님. 두 번째 시도에서 변환했습니다.' }] } }] }; } });
+  };
+  const r = await call('POST', { target: '교수님', message: '오늘 수업 못 갈 것 같아요', politeness: 5 });
+  assert.equal(r.status, 200);
+  assert.equal(called, 2);
+  assert.equal(r.json.ok, true);
+  assert.equal(r.json.engine, 'llm');
+  assert.equal(r.json.provider, 'gemini');
+  assert.equal(r.json.fallback, false);
+  assert.equal(r.json.attempts, 2);
+  assert.equal(r.json.result, '안녕하십니까, 교수님. 두 번째 시도에서 변환했습니다.');
+  assert.equal(JSON.stringify(r.json).includes('g-secret-key'), false);
+});
+
+test('POST /api/convert — Gemini 2회 연속 타임아웃이면 내장 엔진 폴백 (reason:"timeout", 호출 2회)', async () => {
+  process.env.GEMINI_API_KEY = 'g-secret-key';
+  process.env.AI_TIMEOUT_MS = '200';
+  let called = 0;
+  global.fetch = () => { called++; return new Promise(() => { /* never resolves */ }); };
+  const started = Date.now();
+  const r = await call('POST', { target: '교수님', message: '오늘 수업 못 갈 것 같아요' });
+  assert.ok(Date.now() - started < 2000);
+  assert.equal(r.status, 200);
+  assert.equal(called, 2);
+  assert.equal(r.json.ok, true);
+  assert.equal(r.json.engine, 'local');
+  assert.equal(r.json.provider, 'local');
+  assert.equal(r.json.model, null);
+  assert.equal(r.json.fallback, true);
+  assert.equal(r.json.reason, 'timeout');
+  assert.equal(r.json.attempts, 2);
+  assert.match(r.json.result, /^안녕하십니까, 교수님\./);
+  assert.equal(JSON.stringify(r.json).includes('g-secret-key'), false);
+});
+
+test('POST /api/convert — Gemini 401 은 1회만 호출하고 재시도 없이 폴백', async () => {
+  process.env.GEMINI_API_KEY = 'g-secret-key';
+  let called = 0;
+  global.fetch = async () => { called++; return { ok: false, status: 401, async json() { return { error: 'API key not valid' }; } }; };
+  const r = await call('POST', { target: '팀장님', message: '그 일 좀 힘들 것 같아요' });
+  assert.equal(called, 1);
+  assert.equal(r.status, 200);
+  assert.equal(r.json.engine, 'local');
+  assert.equal(r.json.fallback, true);
+  assert.equal(r.json.reason, 'http_error');
+  assert.equal(r.json.attempts, 1);
+  const dump = JSON.stringify(r.json);
+  assert.equal(dump.includes('g-secret-key'), false);
+  assert.equal(dump.includes('API key not valid'), false);
+});
+
 test('내장 엔진 폴백 결과 = 브라우저 엔진 결과와 100% 동일', async () => {
   const input = { target: '집주인', message: '보일러 또 고장났는데 언제 고쳐줘요' };
   const r = await call('POST', input);

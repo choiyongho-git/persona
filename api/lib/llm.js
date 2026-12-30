@@ -14,7 +14,10 @@
      OPENAI_API_KEY   OpenAI 키
      GEMINI_API_KEY   Google Gemini 키
      ANTHROPIC_API_KEY Anthropic(Claude) 키
-     AI_TIMEOUT_MS    LLM 호출 타임아웃 ms (기본 8000, 100~9000 범위로 보정)
+     AI_TIMEOUT_MS    LLM 호출 전체 타임아웃 예산 ms (기본 8000, 100~9000 범위로 보정)
+                      Gemini 는 이 예산을 최대 2회 시도로 나눠 시도당 4000ms(기본)로 호출하고,
+                      타임아웃·일시적 5xx(408/429/5xx)면 즉시 1회 재시도한다.
+                      400/401/403 등 재시도해도 안 되는 클라이언트 오류는 재시도하지 않는다.
 
    ※ 실제 키 값은 절대 반환·기록·노출하지 않는다.
      publicConfig() 는 { provider, model, configured } 만 돌려준다.
@@ -237,6 +240,85 @@ function fallback(code) {
   return { text: '', provider: 'local', model: null, fallback: true, ok: false, code: code || 'fallback' };
 }
 
+/* Gemini 재시도 정책: 시도당 4초 × 최대 2회(총 예산 ~8초 = 클라이언트 12초·Vercel maxDuration 10초 안).
+   AI_TIMEOUT_MS 는 전체 예산으로 보고 2회에 나눠 쓴다(기본 8000 → 시도당 4000).
+   다른 프로바이더는 기존대로 1회 호출에 AI_TIMEOUT_MS 전체를 쓴다. */
+var RETRY_MAX_ATTEMPTS = 2;
+var MIN_ATTEMPT_TIMEOUT_MS = 50;
+
+function timeoutPlan(cfg) {
+  if (cfg.provider === 'gemini') {
+    var per = Math.floor(cfg.timeoutMs / RETRY_MAX_ATTEMPTS);
+    if (per < MIN_ATTEMPT_TIMEOUT_MS) per = MIN_ATTEMPT_TIMEOUT_MS;
+    return { perAttemptMs: per, maxAttempts: RETRY_MAX_ATTEMPTS };
+  }
+  return { perAttemptMs: cfg.timeoutMs, maxAttempts: 1 };
+}
+
+/* 재시도해도 되는 실패: 타임아웃·네트워크·일시적 5xx(및 408/429). 400/401/403 등 클라이언트 오류는 즉시 반환 */
+function isRetryableStatus(status) {
+  return status === 408 || status === 429 || (status >= 500 && status <= 599);
+}
+
+/* 1회 시도: 항상 예외를 삼키고 결과 객체를 돌려준다 (절대 던지지 않음) */
+async function attemptOnce(cfg, req, fetchImpl, timeoutMs) {
+  var controller = null;
+  try { controller = new AbortController(); } catch (e) { controller = null; }
+  var timer = null;
+  var timedOut = false;
+
+  try {
+    var timeoutPromise = new Promise(function (_, reject) {
+      timer = setTimeout(function () {
+        timedOut = true;
+        try { if (controller) controller.abort(); } catch (e) {}
+        var err = new Error('timeout');
+        err.code = 'TIMEOUT';
+        reject(err);
+      }, timeoutMs);
+    });
+
+    var fetchPromise = Promise.resolve().then(function () {
+      return fetchImpl(req.url, {
+        method: 'POST',
+        headers: req.headers,
+        body: req.body,
+        signal: controller ? controller.signal : undefined
+      });
+    });
+    fetchPromise.catch(function () {});
+
+    var res = await Promise.race([fetchPromise, timeoutPromise]);
+    if (!res || !res.ok) {
+      var status = res && typeof res.status === 'number' ? res.status : 0;
+      return { ok: false, code: 'http_error', status: status, retryable: isRetryableStatus(status) };
+    }
+
+    var json = null;
+    try {
+      json = await Promise.race([
+        Promise.resolve().then(function () { return res.json(); }).catch(function () { return null; }),
+        timeoutPromise
+      ]);
+    } catch (e) {
+      json = null;
+    }
+    if (timedOut) return { ok: false, code: 'timeout', retryable: true };
+    if (!json) return { ok: false, code: 'bad_json', retryable: false };
+
+    var text = extractText(cfg.provider, json);
+    if (!text) return { ok: false, code: 'empty_answer', retryable: false };
+    text = truncate(text, 6000);
+
+    return { ok: true, text: text };
+  } catch (e) {
+    var code = (timedOut || (e && (e.code === 'TIMEOUT' || e.name === 'AbortError'))) ? 'timeout' : 'network';
+    return { ok: false, code: code, retryable: true };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 /* 핵심 호출: 항상 예외를 삼키고 결과 객체를 돌려준다 (절대 던지지 않음)
    opts = { system, messages:[{role,content}], maxTokens, temperature, fetchImpl } */
 async function generate(opts) {
@@ -254,50 +336,23 @@ async function generate(opts) {
   var req = buildRequest(cfg, opts, system, messages);
   if (!req.url) return fallback('bad_config');
 
-  var controller = null;
-  try { controller = new AbortController(); } catch (e) { controller = null; }
-  var timer = null;
+  var plan = timeoutPlan(cfg);
+  var last = null;
+  var attempts = 0;
 
-  try {
-    var timeoutPromise = new Promise(function (_, reject) {
-      timer = setTimeout(function () {
-        try { if (controller) controller.abort(); } catch (e) {}
-        var err = new Error('timeout');
-        err.code = 'TIMEOUT';
-        reject(err);
-      }, cfg.timeoutMs);
-    });
-
-    var fetchPromise = Promise.resolve().then(function () {
-      return fetchImpl(req.url, {
-        method: 'POST',
-        headers: req.headers,
-        body: req.body,
-        signal: controller ? controller.signal : undefined
-      });
-    });
-
-    var res = await Promise.race([fetchPromise, timeoutPromise]);
-    if (!res || !res.ok) return fallback('http_error');
-
-    var json = null;
-    try {
-      json = await Promise.race([res.json(), timeoutPromise]);
-    } catch (e) {
-      json = null;
+  for (var i = 1; i <= plan.maxAttempts; i++) {
+    attempts = i;
+    var r = await attemptOnce(cfg, req, fetchImpl, plan.perAttemptMs);
+    if (r.ok) {
+      return { text: r.text, provider: cfg.provider, model: cfg.model, fallback: false, ok: true, attempts: i };
     }
-    if (!json) return fallback('bad_json');
-
-    var text = extractText(cfg.provider, json);
-    if (!text) return fallback('empty_answer');
-    text = truncate(text, 6000);
-
-    return { text: text, provider: cfg.provider, model: cfg.model, fallback: false, ok: true };
-  } catch (e) {
-    return fallback(e && e.code === 'TIMEOUT' ? 'timeout' : 'network');
-  } finally {
-    if (timer) clearTimeout(timer);
+    last = r;
+    if (!r.retryable) break; /* 400/401/403 등은 재시도하지 않고 즉시 반환 */
   }
+
+  var out = fallback(last && last.code ? last.code : 'fallback');
+  out.attempts = attempts;
+  return out;
 }
 
 module.exports = {
@@ -311,6 +366,8 @@ module.exports = {
     buildRequest: buildRequest,
     extractText: extractText,
     customChatUrl: customChatUrl,
-    clampTimeout: clampTimeout
+    clampTimeout: clampTimeout,
+    timeoutPlan: timeoutPlan,
+    isRetryableStatus: isRetryableStatus
   }
 };

@@ -44,8 +44,8 @@
 | `api/convert.js` | Vercel Serverless: `GET` 설정 상태만 / `POST { target, message, politeness, tone }` → `{ ok, engine, provider, model, result, fallback, meta, intent, politeness }` |
 | `api/lib/llm.js` | 교체형 멀티 프로바이더 어댑터 (CAU Major Pro `api/ai.js` 검증 구조 그대로) |
 | `tests/converter.test.js` | 엔진 단위 테스트 32개 (관계×의도×예의 1~5×톤, 완성형 구조·생일/인사 키워드, 교차 케이스 포함) |
-| `tests/api-handler.test.js` | `/api/convert` 핸들러 단위 테스트 16개 (Mock req/res·fetch, 프롬프트 규칙 포함) |
-| `tests/llm.test.js` | LLM 어댑터 테스트 12개 |
+| `tests/api-handler.test.js` | `/api/convert` 핸들러 단위 테스트 19개 (Mock req/res·fetch, 프롬프트 규칙 포함) |
+| `tests/llm.test.js` | LLM 어댑터 테스트 19개 (Gemini 4초×2회 재시도 포함) |
 | `icon.svg` / `favicon.svg` / `favicon-32.png` / `apple-touch-icon.png` / `og.png` | 아이콘·공유 이미지 |
 | `vercel.json` / `.env.example` / `robots.txt` / `sitemap.xml` | 배포 설정 |
 
@@ -75,6 +75,7 @@
   - 키 설정 → `llm.generate` 호출(프롬프트에 관계·예의 단계·톤·원문 포함), 성공 시 `engine:'llm'`, `fallback:false`. 실패·타임아웃·빈 응답 → 내장 엔진 결과로 `fallback:true`(에러 원문·키 노출 없음).
   - `message` 없음 → `400 { ok:false, reason:'missing_message' }`.
 - 환경변수(모두 선택): `AI_PROVIDER`(auto 기본) · `AI_MODEL` · `AI_BASE_URL`+`AI_API_KEY`(custom) · `OPENAI_API_KEY` · `GEMINI_API_KEY` · `ANTHROPIC_API_KEY` · `AI_TIMEOUT_MS`. auto 순서: Gemini → OpenAI → Anthropic → custom.
+- **Gemini 재시도**: 시도당 4초(기본)·최대 2회 시도(총 예산 ~8초, 클라이언트 12초·Vercel maxDuration 10초 안). 타임아웃·네트워크·일시적 5xx(408/429/5xx)면 즉시 1회 재시도하고, 400/401/403 등 클라이언트 오류는 재시도하지 않는다. `AI_TIMEOUT_MS` 는 전체 예산으로 반영해 2회에 나눈다(8000 → 시도당 4000). 다른 프로바이더는 1회 호출 그대로. 응답에 `attempts`(시도 횟수) 포함.
 - **프런트 동작**: 로드 시 `GET /api/convert`로 설정 여부만 확인(2.5초 타임아웃, 실패하면 조용히 내장 엔진). 미설정·정적 호스팅(GitHub Pages 등)이면 페이지 로드 후 외부 요청 없이 `PersonaConverter.convert` 로 0.1초 내 변환. 외부 AI 설정 시에만 `POST /api/convert`(12초 타임아웃), 실패하면 내장 엔진 폴백.
 
 ## 바꾸는 곳 (한 곳 원칙)
@@ -91,7 +92,7 @@
 
 ## 실행·테스트·배포
 
-- 테스트(외부 네트워크 없음): `/workspace/.local/node/bin/node --test tests/*.test.js` (또는 `npm test`) — 60개.
+- 테스트(외부 네트워크 없음): `/workspace/.local/node/bin/node --test tests/*.test.js` (또는 `npm test`) — 70개.
 - 배포: Vercel 프로젝트 `persona` (저장소 `choiyongho-git/persona` 연결). **아직 Vercel 프로젝트/DNS가 연결되지 않았다면** 아래 "남은 연결" 참고.
 - 도메인: `persona.choiyongho.kr` — **가비아 DNS 레코드는 용호님 확인 전까지 추가하지 않는다**(2026-12-28 기준 미추가).
 - 로컬 미리보기: `python3 -m http.server` 등으로 루트를 열면 `/` 와 `/src/converter.js` 로 동작(`/api/convert` 는 404 → 자동으로 내장 엔진).

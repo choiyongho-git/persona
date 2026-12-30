@@ -225,6 +225,112 @@ test('publicConfig 는 키·URL 을 노출하지 않는다', () => {
   assert.equal(s.includes('secret-base'), false);
 });
 
+test('Gemini 1차 타임아웃 → 2차 성공 시 정상 결과 (총 2회 호출)', async () => {
+  process.env.GEMINI_API_KEY = 'g-test-key';
+  process.env.AI_TIMEOUT_MS = '200'; /* 시도당 100ms */
+  let called = 0;
+  global.fetch = () => {
+    called++;
+    if (called === 1) return new Promise(() => { /* never resolves → 타임아웃 */ });
+    return Promise.resolve(jsonResponse({ candidates: [{ content: { parts: [{ text: '두 번째 시도 성공' }] } }] }));
+  };
+  const started = Date.now();
+  const out = await llm.generate({ system: 'S', messages: [{ role: 'user', content: 'Q' }] });
+  assert.ok(Date.now() - started < 2000);
+  assert.equal(called, 2);
+  assert.equal(out.ok, true);
+  assert.equal(out.fallback, false);
+  assert.equal(out.provider, 'gemini');
+  assert.equal(out.text, '두 번째 시도 성공');
+  assert.equal(out.attempts, 2);
+});
+
+test('Gemini 2회 연속 타임아웃 → 폴백 (code:timeout, 호출 2회)', async () => {
+  process.env.GEMINI_API_KEY = 'g-test-key';
+  process.env.AI_TIMEOUT_MS = '200';
+  let called = 0;
+  global.fetch = () => { called++; return new Promise(() => { /* never resolves */ }); };
+  const started = Date.now();
+  const out = await llm.generate({ system: 'S', messages: [{ role: 'user', content: 'Q' }] });
+  assert.ok(Date.now() - started < 2000);
+  assert.equal(called, 2);
+  assert.equal(out.ok, false);
+  assert.equal(out.text, '');
+  assert.equal(out.provider, 'local');
+  assert.equal(out.model, null);
+  assert.equal(out.fallback, true);
+  assert.equal(out.code, 'timeout');
+  assert.equal(out.attempts, 2);
+});
+
+test('Gemini 401 은 재시도하지 않고 1회만 호출한다', async () => {
+  process.env.GEMINI_API_KEY = 'g-test-key';
+  let called = 0;
+  global.fetch = async () => { called++; return jsonResponse({ error: 'unauthorized' }, false, 401); };
+  const out = await llm.generate({ system: 'S', messages: [{ role: 'user', content: 'Q' }] });
+  assert.equal(called, 1);
+  assert.equal(out.ok, false);
+  assert.equal(out.fallback, true);
+  assert.equal(out.code, 'http_error');
+  assert.equal(out.attempts, 1);
+});
+
+test('Gemini 400·403 도 재시도하지 않는다', async () => {
+  process.env.GEMINI_API_KEY = 'g-test-key';
+  for (const status of [400, 403]) {
+    let called = 0;
+    global.fetch = async () => { called++; return jsonResponse({ error: 'client error' }, false, status); };
+    const out = await llm.generate({ system: 'S', messages: [{ role: 'user', content: 'Q' }] });
+    assert.equal(called, 1, 'status ' + status);
+    assert.equal(out.code, 'http_error');
+    assert.equal(out.fallback, true);
+  }
+});
+
+test('Gemini 일시적 5xx(503) → 즉시 1회 재시도 후 성공', async () => {
+  process.env.GEMINI_API_KEY = 'g-test-key';
+  let called = 0;
+  global.fetch = async () => {
+    called++;
+    if (called === 1) return jsonResponse({ error: 'unavailable' }, false, 503);
+    return jsonResponse({ candidates: [{ content: { parts: [{ text: '재시도 성공' }] } }] });
+  };
+  const out = await llm.generate({ system: 'S', messages: [{ role: 'user', content: 'Q' }] });
+  assert.equal(called, 2);
+  assert.equal(out.ok, true);
+  assert.equal(out.text, '재시도 성공');
+  assert.equal(out.attempts, 2);
+});
+
+test('Gemini 2회 연속 500 → 폴백 (code:http_error, 호출 2회)', async () => {
+  process.env.GEMINI_API_KEY = 'g-test-key';
+  let called = 0;
+  global.fetch = async () => { called++; return jsonResponse({ error: 'internal' }, false, 500); };
+  const out = await llm.generate({ system: 'S', messages: [{ role: 'user', content: 'Q' }] });
+  assert.equal(called, 2);
+  assert.equal(out.ok, false);
+  assert.equal(out.fallback, true);
+  assert.equal(out.code, 'http_error');
+});
+
+test('타임아웃 계획: Gemini 기본은 시도당 4000ms × 2회, 다른 프로바이더는 1회', () => {
+  process.env.GEMINI_API_KEY = 'g-key';
+  assert.deepEqual(llm._internal.timeoutPlan(llm.resolveConfig()), { perAttemptMs: 4000, maxAttempts: 2 });
+  /* AI_TIMEOUT_MS 명시 시 전체 예산으로 반영해 2회에 나눈다 (8000 → 시도당 4000) */
+  process.env.AI_TIMEOUT_MS = '8000';
+  assert.deepEqual(llm._internal.timeoutPlan(llm.resolveConfig()), { perAttemptMs: 4000, maxAttempts: 2 });
+  process.env.AI_TIMEOUT_MS = '6000';
+  assert.deepEqual(llm._internal.timeoutPlan(llm.resolveConfig()), { perAttemptMs: 3000, maxAttempts: 2 });
+  delete process.env.GEMINI_API_KEY;
+  delete process.env.AI_TIMEOUT_MS;
+  process.env.OPENAI_API_KEY = 'o-key';
+  assert.deepEqual(llm._internal.timeoutPlan(llm.resolveConfig()), { perAttemptMs: 8000, maxAttempts: 1 });
+  assert.equal(llm._internal.isRetryableStatus(401), false);
+  assert.equal(llm._internal.isRetryableStatus(429), true);
+  assert.equal(llm._internal.isRetryableStatus(500), true);
+  assert.equal(llm._internal.isRetryableStatus(404), false);
+});
+
 test('입력 정리: 긴 메시지·연속 역할 병합·첫 메시지 user', () => {
   const msgs = llm._internal.cleanMessages([
     { role: 'assistant', content: '앞선 인사' },

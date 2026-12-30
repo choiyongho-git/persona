@@ -70,7 +70,7 @@
 ## 테스트
 
 ```bash
-node --test tests/*.test.js   # 60개 (엔진 32 · 핸들러 16 · 어댑터 12)
+node --test tests/*.test.js   # 70개 (엔진 32 · 핸들러 19 · 어댑터 19)
 ```
 
 ## API
@@ -85,6 +85,7 @@ POST /api/convert
 ```
 
 - 환경변수(모두 선택): `GEMINI_API_KEY` / `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` / `AI_BASE_URL` + `AI_API_KEY` / `AI_MODEL` / `AI_PROVIDER` / `AI_TIMEOUT_MS`.
+- Gemini 호출은 시도당 4초(기본)·최대 2회 시도(총 ~8초 예산, `AI_TIMEOUT_MS` 로 조절)로, 타임아웃·일시적 5xx(408/429/5xx)면 즉시 1회 재시도합니다. 400/401/403 등 클라이언트 오류는 재시도하지 않습니다. 다른 프로바이더는 1회 호출 그대로입니다.
 - 키가 없으면 `POST` 는 곧바로 `engine:"local"`, `fallback:true` 로 내장 엔진 결과를 돌려줍니다(fetch 안 함). 키가 있어도 실패·타임아웃이면 같은 폴백.
 - 프런트는 로드 시 `GET /api/convert` 로 설정 여부만 확인해, 미설정·정적 호스팅이면 페이지에서 바로 `src/converter.js` 로 변환합니다.
 
