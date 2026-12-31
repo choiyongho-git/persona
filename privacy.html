@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>개인정보처리방침 · 페르소나</title>
+  <meta name="description" content="페르소나 개인정보처리방침 — 입력한 문장은 변환을 위해 처리된 뒤 별도 저장하지 않습니다. 예의·상대·톤 처리, 테마 외 브라우저 저장 없음, 광고·쿠키 안내, 문의 방법." />
+  <meta name="author" content="최용호" />
+  <meta name="robots" content="index,follow" />
+  <meta name="theme-color" id="themeColor" content="#F7F7F7" />
+  <link rel="canonical" href="https://persona.choiyongho.kr/privacy.html" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" sizes="any" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <script>
+    try {
+      if (localStorage.getItem('persona-theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  </script>
+  <style>
+    /* ── 페르소나 문서 페이지 — 본 사이트와 같은 검·흰 모노크롬 토큰 ── */
+    :root {
+      color-scheme: light;
+      --bg: #F7F7F7;
+      --card: #FFFFFF;
+      --surface: #F0F0F0;
+      --border: #E2E2E2;
+      --border-strong: #C8C8C8;
+      --text: #000000;
+      --text-sub: #555555;
+      --text-tertiary: #6B6B6B;
+      --muted: #8A8A8A;
+      --accent: #000000;
+      --accent-fg: #FFFFFF;
+      --focus: #000000;
+      --toast-bg: #000000;
+      --toast-fg: #FFFFFF;
+      --r-lg: 20px;
+      --r-md: 14px;
+      --r-pill: 999px;
+      --tap: 44px;
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #000000;
+      --card: #111111;
+      --surface: #1A1A1A;
+      --border: #262626;
+      --border-strong: #3D3D3D;
+      --text: #FFFFFF;
+      --text-sub: #B5B5B5;
+      --text-tertiary: #9A9A9A;
+      --muted: #7A7A7A;
+      --accent: #FFFFFF;
+      --accent-fg: #000000;
+      --focus: #FFFFFF;
+      --toast-bg: #FFFFFF;
+      --toast-fg: #000000;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: clip; overscroll-behavior-x: none; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      overflow-x: clip;
+      overscroll-behavior-x: none;
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      transition: background-color .2s ease, color .2s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    button { cursor: pointer; font: inherit; color: inherit; }
+    button, a, summary { touch-action: manipulation; }
+
+    .doc { width: 100%; max-width: 680px; margin: 0 auto; padding: 6px 20px calc(36px + env(safe-area-inset-bottom)); padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); }
+    .doc-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .doc-back { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); font-size: 13px; font-weight: 800; color: var(--text); text-decoration: none; }
+    .doc-label { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--muted); }
+
+    .doc-hero { padding: 10px 0 18px; border-bottom: 1px solid var(--border); }
+    .doc-hero h1 { margin: 0 0 8px; font-size: 30px; font-weight: 800; letter-spacing: -.03em; line-height: 1.25; }
+    .doc-meta { margin: 0; font-size: 12.5px; color: var(--muted); }
+
+    .doc-summary { margin-top: 20px; padding: 16px 18px; background: var(--card); border: 1px solid var(--border); border-radius: var(--r-md); box-shadow: 0 1px 2px rgba(0,0,0,.04); font-size: 14.5px; line-height: 1.7; color: var(--text-sub); }
+    .doc-summary strong { color: var(--text); }
+    .doc-summary ul { margin: 8px 0 0; padding-left: 18px; }
+    .doc-summary li { margin: 4px 0; }
+
+    .doc-sec { margin-top: 32px; }
+    .doc-sec h2 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 10px; font-size: 18px; font-weight: 800; letter-spacing: -.02em; line-height: 1.4; }
+    .doc-sec h2 .num { font-size: 12px; font-weight: 800; color: var(--muted); letter-spacing: 0; }
+    .doc-sec h3 { margin: 18px 0 6px; font-size: 15px; font-weight: 800; line-height: 1.5; }
+    p, li { font-size: 15.5px; line-height: 1.75; color: var(--text-sub); overflow-wrap: anywhere; }
+    p { margin: 0 0 10px; }
+    ul, ol { margin: 0 0 12px; padding-left: 20px; }
+    li { margin: 4px 0; }
+    strong { color: var(--text); font-weight: 700; }
+    .inline-link { color: var(--text); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+    .k { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 1px 5px; color: var(--text); word-break: break-all; }
+    .note { margin: 12px 0; padding: 12px 14px; border-left: 3px solid var(--text); background: var(--card); border: 1px solid var(--border); border-left-width: 3px; border-radius: 0 var(--r-md) var(--r-md) 0; font-size: 14.5px; line-height: 1.7; color: var(--text-sub); }
+    .note p { margin: 0 0 6px; font-size: 14.5px; }
+    .note p:last-child { margin-bottom: 0; }
+
+    .contact-box { margin-top: 14px; padding: 18px; background: var(--card); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.05); }
+    .contact-box p { margin: 0 0 12px; font-size: 14.5px; }
+    .contact-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn { min-height: var(--tap); padding: 0 12px; border-radius: var(--r-md); border: 1.5px solid var(--accent); background: var(--accent); color: var(--accent-fg); font-size: 14.5px; font-weight: 700; }
+    .btn.ghost { background: transparent; color: var(--text); border-color: var(--border-strong); }
+    .btn:active { transform: scale(.98); }
+
+    .doc-links { margin-top: 30px; padding: 16px 18px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--card); }
+    .doc-links h2 { margin: 0 0 8px; font-size: 14px; font-weight: 800; }
+    .doc-links ul { margin: 0; padding-left: 18px; }
+    .doc-links li { font-size: 14.5px; margin: 4px 0; }
+
+    .doc-nav { margin-top: 34px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 0 16px; font-size: 13px; font-weight: 600; }
+    .doc-nav a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--text-sub); text-decoration: underline; text-underline-offset: 3px; }
+    .doc-nav a:hover { color: var(--text); }
+    .doc-foot { margin: 6px 0 0; font-size: 12px; color: var(--muted); letter-spacing: .02em; }
+
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom));
+      transform: translate(-50%, 12px); background: var(--toast-bg); color: var(--toast-fg);
+      font-size: 13px; font-weight: 700; padding: 10px 18px; border-radius: var(--r-pill);
+      opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; z-index: 50;
+      max-width: calc(100vw - 40px); text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (min-width: 768px) {
+      .doc { padding-top: 20px; }
+      .doc-hero h1 { font-size: 34px; }
+    }
+    @media (max-width: 359px) {
+      .contact-btns { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="doc">
+    <header class="doc-topbar">
+      <a class="doc-back" href="/">← 페르소나</a>
+      <span class="doc-label">PRIVACY POLICY</span>
+    </header>
+
+    <main>
+      <div class="doc-hero">
+        <h1>개인정보처리방침</h1>
+        <p class="doc-meta">시행일 2026년 12월 31일 · 최종 수정일 2026년 12월 31일</p>
+      </div>
+
+      <div class="doc-summary">
+        <strong>한눈에 보기</strong>
+        <ul>
+          <li>페르소나는 <strong>회원가입·로그인이 없고</strong>, 이름·전화번호·이메일 주소를 받지 않습니다.</li>
+          <li>입력한 문장(상대·예의·톤 포함)은 <strong>변환을 위해서만 처리</strong>되며, 서버가 별도의 데이터베이스에 저장하지 않습니다.</li>
+          <li>브라우저에는 <strong>테마 설정만</strong> 저장됩니다.</li>
+          <li>현재 <strong>광고를 게재하지 않으며 자체 쿠키를 사용하지 않습니다.</strong> 향후 광고를 도입하면 이 방침을 먼저 갱신합니다.</li>
+        </ul>
+      </div>
+
+      <section class="doc-sec" aria-labelledby="s1">
+        <h2 id="s1"><span class="num">01</span>변환할 때 처리되는 정보</h2>
+        <p>‘전환’ 버튼을 누르면 아래 정보가 서버 함수(<span class="k">/api/convert</span>)로 전송되어 문장을 바꾸는 데에만 사용됩니다.</p>
+        <ul>
+          <li><strong>상대</strong> — 예: 교수님, 팀장님, 집주인, 친구 (최대 30자)</li>
+          <li><strong>하고 싶은 말</strong> — 입력한 문장 (최대 800자)</li>
+          <li><strong>예의 단계</strong> — 1 반말 ~ 5 극존칭 중 선택한 값</li>
+          <li><strong>톤</strong> — 기본 / 더 정중하게 / 더 짧게 / 더 단호하게</li>
+        </ul>
+        <p>서버는 이 내용을 <strong>데이터베이스나 파일에 저장하지 않으며</strong>, 변환 결과를 돌려주면 요청 처리를 마칩니다.</p>
+      </section>
+
+      <section class="doc-sec" aria-labelledby="s2">
+        <h2 id="s2"><span class="num">02</span>변환은 어디에서 처리되나요</h2>
+        <ul>
+          <li><strong>외부 AI가 설정된 경우</strong> — 운영자가 연결한 외부 AI 제공자(현재 Google Gemini API)로 상대·문장·예의·톤 정보가 전달되어 변환 문장을 만듭니다. 이때 해당 제공자의 약관·개인정보처리방침이 적용됩니다.</li>
+          <li><strong>외부 AI를 쓸 수 없거나 연결되지 않은 경우</strong> — 브라우저에 내장된 한국어 변환 엔진(<span class="k">src/converter.js</span>)이 <strong>이 기기 안에서</strong> 바로 변환하며, 문장이 서버로 전송되지 않습니다.</li>
+          <li><strong>접속 기록</strong> — 호스팅 사업자(Vercel Inc.)는 사이트 제공과 서버 함수 실행 과정에서 IP 주소·브라우저 정보·접속 시각 등 일반적인 서버 로그를 자체 정책에 따라 일시 보관할 수 있습니다.</li>
+        </ul>
+      </section>
+
+      <section class="doc-sec" aria-labelledby="s3">
+        <h2 id="s3"><span class="num">03</span>브라우저 저장소(localStorage)</h2>
+        <ul>
+          <li><span class="k">persona-theme</span> — 라이트/다크 테마 선택. 이 기기에만 저장되며 서버로 전송되지 않습니다.</li>
+        </ul>
+        <p>변환한 문장과 결과는 브라우저에 자동으로 저장되지 않습니다. <strong>복사</strong> 버튼을 누르면 현재 결과가 이용자의 클립보드로 복사됩니다. 브라우저 설정에서 이 사이트의 데이터를 지우면 테마 설정도 삭제됩니다.</p>
+      </section>
+
+      <section class="doc-sec" aria-labelledby="s4">
+        <h2 id="s4"><span class="num">04</span>수집하지 않는 정보</h2>
+        <p>페르소나는 계정을 만들지 않으며, 이름·전화번호·이메일 주소·생년월일·위치·연락처·사진 등을 수집하지 않습니다. 방문 기록을 분석하는 별도의 도구도 사용하지 않습니다.</p>
+      </section>
+
+      <section class="doc-sec" aria-labelledby="s5">
+        <h2 id="s5"><span class="num">05</span>관리자 문의와 메일</h2>
+        <p>하단의 <strong>이메일 복사</strong>·<strong>메일 보내기</strong> 버튼은 이용자의 기기에서 메일 주소를 만들어 복사하거나 메일 앱을 여는 기능입니다. 페이지에는 메일 주소가 평문으로 표시되지 않습니다. 이용자가 직접 메일을 보내는 경우 보낸 사람의 이메일 주소와 문의 내용은 답변 목적으로만 사용하며, 응대가 끝나면 지체 없이 파기합니다(법령에서 보관을 요구하는 경우 제외).</p>
+      </section>
+
+      <section class="doc-sec" aria-labelledby="s6">
+        <h2 id="s6"><span class="num">06</span>제3자 제공 및 처리 위탁</h2>
+        <p>페르소나는 이용자의 개인정보를 판매하지 않으며, 법령에 따라 요구되는 경우를 제외하고 제3자에게 제공하지 않습니다. 다만 서비스 운영을 위해 아래 사업자가 정보를 처리합니다.</p>
+        <ul>
+          <li><strong>Vercel Inc.</strong> — 사이트 호스팅 및 서버 함수 실행</li>
+          <li><strong>외부 AI 제공자(Google Gemini 등)</strong> — 변환 기능이 연결된 경우에 한해 상대·문장·예의·톤을 전달</li>
+          <li><strong>광고 사업자</strong> — 아래 07의 광고를 도입하는 경우에 한함</li>
+        </ul>
+      </section>
+
+      <section class="doc-sec" aria-labelledby="s7">
+        <h2 id="s7"><span class="num">07</span>광고 및 쿠키</h2>
+        <div class="note">
+          <p><strong>현재 페르소나는 광고를 게재하지 않으며, 자체 쿠키를 사용하지 않습니다.</strong></p>
+        </div>
+        <p>운영자는 향후 <strong>Google AdSense</strong> 등 제3자 광고 서비스를 도입할 수 있습니다. 광고를 도입할 때에는 이 방침을 먼저 갱신하여 어떤 사업자가 어떤 쿠키를 사용하는지 알려 드립니다.</p>
+        <p>제3자 광고 사업자(예: Google)는 쿠키를 사용하여 이 사이트 또는 다른 웹사이트의 이전 방문 기록을 바탕으로 맞춤형 광고를 게재할 수 있습니다. 이 경우 이용자는 아래 방법으로 맞춤 광고를 거부할 수 있습니다.</p>
+        <ul>
+          <li>Google 광고 설정 (<a class="inline-link" href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">adssettings.google.com</a>)에서 맞춤 광고 사용 중지</li>
+          <li>제3자 광고 쿠키 거부 안내 (<a class="inline-link" href="https://www.aboutads.info/choices" target="_blank" rel="noopener noreferrer">aboutads.info/choices</a>)</li>
+          <li>사용 중인 브라우저 설정에서 쿠키 저장 차단 또는 삭제</li>
+        </ul>
+        <p>쿠키를 차단하더라도 문장 변환·편집·복사 기능을 이용하는 데에는 제한이 없습니다.</p>
+      </section>
+
+      <section class="doc-sec" aria-labelledby="s8">
+        <h2 id="s8"><span class="num">08</span>이용자의 권리와 행사 방법</h2>
+        <ul>
+          <li>브라우저 설정에서 사이트 데이터를 지우면 테마 설정이 삭제됩니다.</li>
+          <li>변환 요청의 처리나 개인정보에 관한 문의·삭제 요청은 아래 <strong>관리자 문의</strong> 버튼으로 보내 주세요. 확인 후 지체 없이 처리하겠습니다.</li>
+        </ul>
+      </section>
+
+      <section class="doc-sec" aria-labelledby="s9">
+        <h2 id="s9"><span class="num">09</span>아동의 개인정보</h2>
+        <p>이 사이트는 만 14세 미만 아동을 대상으로 하지 않으며, 아동의 개인정보를 의도적으로 수집하지 않습니다.</p>
+      </section>
+
+      <section class="doc-sec" aria-labelledby="s10">
+        <h2 id="s10"><span class="num">10</span>방침의 변경</h2>
+        <p>이 개인정보처리방침은 법령·서비스 변경에 따라 개정될 수 있습니다. 개정할 때에는 이 페이지에 변경 내용과 시행일을 게시하며, 중요한 변경은 시행일 최소 7일 전에 이 페이지에서 안내합니다.</p>
+      </section>
+
+      <section class="doc-sec" aria-labelledby="s11">
+        <h2 id="s11"><span class="num">11</span>문의처</h2>
+        <p>개인정보 처리에 관한 문의는 아래 버튼으로 관리자에게 보내 주세요.</p>
+        <div class="contact-box" aria-label="관리자 문의">
+          <p><strong>관리자 문의</strong><br />이용 중 불편한 점이나 제안을 보내 주세요.</p>
+          <div class="contact-btns">
+            <button type="button" class="btn ghost" id="copyEmail" aria-label="관리자 이메일 복사">이메일 복사</button>
+            <button type="button" class="btn" id="mailAdmin">메일 보내기</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="doc-links" aria-label="다른 사이트 개인정보처리방침">
+        <h2>최용호의 다른 사이트</h2>
+        <ul>
+          <li><a class="inline-link" href="https://choiyongho.kr/privacy.html">choiyongho.kr 개인정보처리방침</a></li>
+          <li><a class="inline-link" href="https://rjfm3.choiyongho.kr/privacy.html">거르삼 개인정보처리방침</a></li>
+          <li><a class="inline-link" href="https://cau.choiyongho.kr/privacy.html">CAU Major Pro 개인정보처리방침</a></li>
+        </ul>
+      </aside>
+    </main>
+
+    <nav class="doc-nav" aria-label="안내 문서">
+      <a href="/">홈</a>
+      <a href="/privacy.html" aria-current="page">개인정보처리방침</a>
+      <a href="/guide.html">이용 안내</a>
+    </nav>
+    <p class="doc-foot">© <span id="year">2026</span> 최용호 · persona.choiyongho.kr</p>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    (function () {
+      'use strict';
+      /* 관리자 이메일은 HTML에 평문으로 두지 않고 클릭 시에만 조합한다 */
+      function adminEmail() { return ['cyh050404', 'naver.com'].join('@'); }
+
+      var toastEl = document.getElementById('toast');
+      var toastTimer = null;
+      function showToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
+      }
+
+      function legacyCopy(text) {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-1000px';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, ta.value.length);
+          var ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return ok;
+        } catch (e) { return false; }
+      }
+
+      var copyBtn = document.getElementById('copyEmail');
+      var mailBtn = document.getElementById('mailAdmin');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function () {
+          var addr = adminEmail();
+          var done = function (ok) { showToast(ok ? '복사했어요' : '복사가 안 돼요 — 직접 확인해 주세요'); };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(addr).then(function () { done(true); }, function () { done(legacyCopy(addr)); });
+          } else {
+            done(legacyCopy(addr));
+          }
+        });
+      }
+      if (mailBtn) {
+        mailBtn.addEventListener('click', function () {
+          location.href = 'mailto:' + adminEmail() + '?subject=' + encodeURIComponent('[페르소나] 문의');
+        });
+      }
+
+      var yearEl = document.getElementById('year');
+      if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+    })();
+  </script>
+</body>
+</html>
